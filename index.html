@@ -1,129 +1,107 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>荒岛求生 Online · 开放世界 3.0</title>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#73c9d8"><title>荒岛求生 Online · 3D 第一人称</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#183a3b,#0b171e 70%);color:#eef5e9;font-family:system-ui,"Microsoft Yahei",sans-serif;touch-action:manipulation}
-.wrap{max-width:900px;margin:auto;padding:12px}h1{font-size:26px;text-align:center;color:#d7ff9b;text-shadow:0 3px 18px #8fdb6255;margin:8px 0 2px;letter-spacing:1px}.sub{text-align:center;color:#9ebdb1;font-size:12px;margin-bottom:14px}
-.panel{background:linear-gradient(145deg,#1b3534,#142725);border:1px solid #b7e8c21c;border-radius:17px;padding:13px;margin-bottom:11px;box-shadow:0 8px 24px #0003,inset 0 1px #ffffff08}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.muted{color:#a8b9ae;font-size:12px}
-input{min-width:0;background:#0d1c1c;border:1px solid #55766a;color:#fff;padding:11px;border-radius:11px;font-size:16px}
-button{border:1px solid #e5ffc044;border-radius:12px;padding:11px 13px;font-weight:850;background:linear-gradient(180deg,#c5f58b,#83c95c);color:#203018;font-size:14px;box-shadow:0 4px 0 #426c36,0 7px 14px #0003;transition:transform .08s,filter .08s}button:active{transform:translateY(3px);box-shadow:0 1px 0 #426c36}button:disabled{opacity:.4}button.alt{background:linear-gradient(180deg,#47675a,#2c473e);color:#e6f4e9;box-shadow:0 4px 0 #172b26,0 7px 14px #0003}button.danger{background:linear-gradient(180deg,#b75f50,#874337);color:#fff;box-shadow:0 4px 0 #51251f,0 7px 14px #0003}
-#game{display:none}#status{font-size:13px;color:#d7e9d9;line-height:1.5}
-#world{width:100%;height:auto;display:block;border-radius:16px;background:#267f9a;border:2px solid #7bc3a0;box-shadow:0 12px 30px #0006;image-rendering:auto}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}.stat{background:linear-gradient(145deg,#294b3d,#1b332e);border:1px solid #c4f5a51c;border-radius:12px;padding:9px 5px;text-align:center;font-size:12px;box-shadow:inset 0 1px #ffffff0b}.stat b{display:block;font-size:17px;color:#d5ff9e;margin-top:3px;text-shadow:0 2px 8px #b8f77c33}
-.inventory{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.item{background:#102522;border:1px solid #b7e8c222;border-radius:10px;padding:8px;text-align:center;font-size:12px}.item b{display:block;color:#d7ff9b;font-size:16px}.craft{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.camera{display:flex;gap:7px;justify-content:center;margin:8px 0}.camera button{flex:1;max-width:150px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:210px;margin:auto}.pad button{padding:14px 5px;font-size:19px;touch-action:none}.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.actions button{padding:12px 5px}
-#feed{height:78px;overflow:auto;font-size:12px;color:#b9cbbd;line-height:1.6}.pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#365b45;color:#d8f7b7;font-size:11px;border:1px solid #b8e69b33}
-footer{text-align:center;color:#72887a;font-size:11px;padding:12px}
-@media(max-width:440px){.wrap{padding:8px}.stats{grid-template-columns:repeat(4,1fr)}.stat{font-size:10px}.stat b{font-size:14px}.panel{padding:10px}.controls{gap:7px}.pad button{padding:12px 3px}}
-</style></head>
-<body><div class="wrap">
-<h1>🏝️ 荒岛求生 Online</h1><div class="sub">开放世界 · 探索 · 制作 · 装备 · 多人合作生存</div>
-<section class="panel" id="lobby">
- <b>🌐 联机大厅</b><p class="muted">一位玩家创建房间，其他玩家输入房间号加入。最多 4 人。</p>
- <div class="row"><button id="create">创建房间</button><button class="alt" id="joinToggle">加入房间</button></div>
- <div id="joinBox" style="display:none;margin-top:9px" class="row"><input id="roomInput" maxlength="6" placeholder="输入 6 位房间号"><button id="join">加入</button></div>
- <p id="lobbyMsg" class="muted">联机需要网络连接。建议先由一位玩家创建房间。</p>
-</section>
-<section id="game">
- <section class="panel"><div class="row"><div><b id="roomTitle">房间</b> <span class="pill" id="role">玩家</span></div><button class="alt" id="copyRoom">复制房间号</button><button class="danger" id="leave">离开</button></div><div id="status" class="muted">等待连接…</div></section>
- <div class="stats">
-  <div class="stat">❤️ 生命<b id="hp">100</b></div><div class="stat">🍖 饥饿<b id="hunger">100</b></div><div class="stat">🪵 木材<b id="wood">0</b></div><div class="stat">🪨 石头<b id="stone">0</b></div>
- </div>
- <div class="camera"><button class="alt" id="rotateLeft">↶ 旋转镜头</button><button class="alt" id="rotateRight">旋转镜头 ↷</button></div><canvas id="world" width="720" height="480"></canvas>
- <section class="panel"><b>🎒 背包</b><div class="inventory" style="margin-top:8px"><div class="item">🪵 木材<b id="bagWood">0</b></div><div class="item">🪨 石头<b id="bagStone">0</b></div><div class="item">🍓 浆果<b id="bagBerry">0</b></div><div class="item">🪓 斧头<b id="bagAxe">未制作</b></div><div class="item">⛏️ 石镐<b id="bagPick">未制作</b></div><div class="item">🛡️ 护甲<b id="bagArmor">未装备</b></div></div></section>
- <section class="panel"><b>🛠️ 制作与装备</b><p class="muted">消耗背包资源制作工具。装备后可提高采集效率或防御力。</p><div class="craft"><button id="craftAxe">🪓 制作斧头<br><small>木材 5 · 石头 3</small></button><button id="craftPick" class="alt">⛏️ 制作石镐<br><small>木材 4 · 石头 5</small></button><button id="craftArmor" class="alt">🛡️ 制作护甲<br><small>木材 3 · 石头 8</small></button><button id="equip" class="alt">🎒 切换装备</button></div></section>
- <section class="panel"><div class="controls">
-  <div><div class="muted" style="text-align:center;margin-bottom:5px">移动</div><div class="pad"><span></span><button data-move="up">▲</button><span></span><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div></div>
-  <div><div class="muted" style="text-align:center;margin-bottom:5px">生存行动</div><div class="actions"><button id="gather">🪓 采集</button><button id="eat" class="alt">🍓 吃浆果</button><button id="build">🔥 建篝火</button><button id="attack" class="danger">⚔️ 攻击</button></div></div>
- </div><p class="muted">靠近树木或石头后采集。篝火附近夜晚更安全。每位玩家的操作都会同步给房主。</p></section>
- <section class="panel"><b>📜 生存记录</b><div id="feed"></div></section>
-</section>
-<footer>荒岛求生 Online · 开放世界 3.0 · 探索、制作、合作生存</footer>
-</div>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#78cddd;color:#fff;font-family:system-ui,"Microsoft Yahei",sans-serif;touch-action:none}#scene{position:fixed;inset:0;width:100%;height:100%;display:block}#lobby{position:fixed;z-index:5;inset:0;display:grid;place-items:center;background:linear-gradient(#123d4dcc,#09221ddd);padding:18px}.card{width:min(440px,100%);padding:22px;border:1px solid #ffffff35;border-radius:22px;background:#183c32ed;box-shadow:0 18px 60px #0007}.card h1{margin:0 0 6px;color:#d7ff9c;font-size:26px}.muted{color:#c3d8cb;font-size:13px;line-height:1.5}.row{display:flex;gap:8px;margin-top:12px}.row>*{min-width:0;flex:1}button,input{border:0;border-radius:13px;padding:12px;font-size:15px;font-weight:800}button{background:linear-gradient(#d9ff9c,#88d15d);color:#1d351d;box-shadow:0 4px 0 #477c39}button.alt{background:linear-gradient(#587a70,#34574e);color:white;box-shadow:0 4px 0 #203d35}button:disabled{opacity:.5}input{background:#0b2824;color:#fff;border:1px solid #80aa91}#lobbyMsg{min-height:36px;margin:12px 0 0;color:#d8edcf;font-size:13px}#hud{position:fixed;z-index:2;inset:0;pointer-events:none;display:none}.top{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);display:flex;justify-content:space-between;gap:8px}.chip{background:#102c28b8;border:1px solid #ffffff2a;border-radius:12px;padding:7px 10px;font-size:12px;text-shadow:0 1px 3px #000}.bars{display:flex;gap:6px}.bar{width:72px;height:7px;border-radius:8px;background:#18352e;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:#9ee46d;width:100%}#hint{position:absolute;left:50%;top:20%;transform:translateX(-50%);padding:7px 12px;border-radius:12px;background:#0d2a25aa;font-size:12px;white-space:nowrap}.cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;color:#fff;text-shadow:0 1px 4px #000}.controls{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:12px;right:12px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}.joy{width:116px;height:116px;border-radius:50%;background:#163c3290;border:2px solid #d7f5c477;position:relative;pointer-events:auto}.knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#d8ff9bba;left:32px;top:32px;border:2px solid #fff8}.actions{display:grid;grid-template-columns:repeat(2,58px);gap:8px;pointer-events:auto}.actions button{height:48px;padding:3px;font-size:11px;border-radius:14px}.actions button.big{grid-column:span 2}.look{position:absolute;right:0;top:22%;width:55%;height:50%;pointer-events:auto}.bottomline{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 140px);left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}.bottomline button{font-size:11px;padding:8px 10px}.panel{position:absolute;right:10px;top:55px;background:#102c28cc;padding:8px 10px;border-radius:12px;font-size:11px;max-width:180px}.hidden{display:none!important}@media (orientation:portrait){#rotate{display:block}}#rotate{display:none;position:fixed;z-index:9;inset:0;background:#102b25;color:white;text-align:center;padding:25vh 24px;font-size:20px;font-weight:800}
+</style>
+</head><body>
+<canvas id="scene"></canvas>
+<div id="rotate">📱 请将手机横过来<br><small style="font-size:13px;font-weight:400">荒岛正在等你探索</small></div>
+<div id="lobby"><div class="card"><h1>🏝️ 荒岛求生 Online</h1><div class="muted">3D 卡通 · 第一人称 · 合作生存<br>横屏体验｜手机优先｜最多 4 人</div><div class="row"><button id="create">创建房间</button><button class="alt" id="showJoin">加入房间</button></div><div class="row hidden" id="joinRow"><input id="roomCode" inputmode="numeric" maxlength="6" placeholder="6 位房间号"><button id="join" class="alt">加入</button></div><p id="lobbyMsg">正在准备 3D 岛屿…</p><div class="muted">提示：房主需要保持游戏页面开启。联机需要网络允许 WebRTC 连接。</div></div></div>
+<div id="death" class="hidden" style="position:fixed;z-index:8;inset:0;background:#071812dd;display:grid;place-items:center;text-align:center;padding:24px"><div><h1>💀 你倒下了</h1><p>岛上的野兽击败了你。</p><button id="respawn">重新 respawn</button></div></div><div id="hud"><div class="top"><div class="chip">🏝️ 荒岛 · <span id="roomLabel">单人</span><div class="bars"><span>❤️ <b id="hp">100</b><div class="bar"><i id="hpbar"></i></div></span><span>🍖 <b id="food">100</b><div class="bar"><i id="foodbar"></i></div></span><span>⚡ <b id="stamina">100</b><div class="bar"><i id="staminabar"></i></div></span></div></div><div class="chip">🪵 <b id="wood">0</b>　🪨 <b id="stone">0</b>　🍓 <b id="berry">0</b></div></div><div id="hint">探索岛屿，采集资源并小心野兽；瞄准后点击攻击</div><div class="cross">＋</div><div class="panel" id="players">在线玩家：1/4</div><div class="look" id="look"></div><div class="controls"><div class="joy" id="joy"><div class="knob" id="knob"></div></div><div class="actions"><button id="gather">🪓 采集</button><button id="attack" class="alt">⚔️ 攻击</button><button id="eat" class="alt">🍓 吃浆果</button><button id="build" class="alt">🔥 篝火</button><button id="craft" class="alt">🛠️ 斧头</button><button id="weapon" class="alt">🔄 武器</button><button id="leave" class="big" style="background:#9d5548;color:#fff">离开房间</button></div></div><div class="bottomline"><button id="jump" class="alt">跳跃</button><button id="run" class="alt">奔跑</button><button id="crouch" class="alt">下蹲</button></div></div>
 <script>
-const $=id=>document.getElementById(id);
-const canvas=$('world'),ctx=canvas.getContext('2d');
-let peer=null,host=false,room='',conn=null,connections=[],state=null,keys={},moveTimer=null,lastSent=0,cameraAngle=0,walkFrame=0;
-const W=1800,H=1200;
-function say(t){let e=$('feed');e.innerHTML='• '+t+'<br>'+e.innerHTML}
-function rand(a,b){return Math.random()*(b-a)+a}
-function makeWorld(){let objs=[];for(let i=0;i<150;i++)objs.push({id:'t'+i,type:'tree',x:rand(55,W-55),y:rand(55,H-55),hp:4});for(let i=0;i<85;i++)objs.push({id:'r'+i,type:'rock',x:rand(55,W-55),y:rand(55,H-55),hp:4});for(let i=0;i<65;i++)objs.push({id:'b'+i,type:'berry',x:rand(55,W-55),y:rand(55,H-55),hp:1});return {players:{},objects:objs,fires:[],enemies:[],tick:0,day:1,night:false,over:false}}
-function newPlayer(id,name){return {id,name,x:rand(250,W-250),y:rand(200,H-200),hp:100,hunger:100,wood:0,stone:0,berries:0,axe:false,pick:false,armor:false,equipped:'none',dir:'down',alive:true}}
-function sendAll(){if(!host)return;let msg={type:'state',state};connections.forEach(c=>{if(c.open)try{c.send(msg)}catch(e){}})}
-function sendAction(action,data={}){if(host){handleAction('host',action,data)}else if(conn&&conn.open)conn.send({type:'action',action,data})}
-function begin(roomCode,isHost,connection){
- room=roomCode;host=isHost;conn=connection;$('lobby').style.display='none';$('game').style.display='block';$('roomTitle').textContent='房间 '+room;$('role').textContent=host?'房主':'队员';$('status').textContent=host?'等待朋友加入。把房间号发给朋友吧！':'已连接房主，正在同步世界…';
- if(host){state=makeWorld();state.players.host=newPlayer('host','房主');say('你创建了荒岛世界。');render()}
+const $=id=>document.getElementById(id);let PeerCtor=null,peer=null,host=false,room='',conn=null,connections=[],myId='me';let game=null,scene,camera,renderer,clock,worldObjects=[],remoteMeshes={},monsters=[],monsterClock=0,lastPlayerHit=0,lastAttack=0,weaponMode="axe",move={x:0,y:0},yaw=0,pitch=0,health=100,hunger=100,wood=0,stone=0,berries=0,axe=false,fireObjects=[],lastSend=0,walking=0,stamina=100,jumpY=0,jumpV=0,crouching=false,toolRig=null,armL=null,armR=null,axeHandle=null,axeBlade=null,spearVisual=null,swing=0,landPulse=0;
+const msg=t=>{$('lobbyMsg').textContent=t};
+function loadPeer(){return new Promise(resolve=>{if(window.Peer)return resolve(true);let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=()=>resolve(!!window.Peer);s.onerror=()=>{s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s.onload=()=>resolve(!!window.Peer);s.onerror=()=>resolve(false);document.head.appendChild(s)};document.head.appendChild(s)})}
+function mat(color,rough=.9){return new THREE.MeshStandardMaterial({color,roughness:rough})}
+function addMesh(g,m,x,y,z,kind){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);if(kind)worldObjects.push({mesh:o,kind,hp:kind==='tree'?4:kind==='rock'?5:1});return o}
+function makeTree(x,z){let group=new THREE.Group();let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.2,7),mat('#956039'));trunk.position.y=1.1;group.add(trunk);for(let i=0;i<3;i++){let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.25-i*.12,1),mat(['#43a85e','#319653','#62bd69'][i]));crown.position.set((i-1)*.48,2.35+(i===1?.55:0),0);crown.scale.set(1.1,1.05,1);crown.castShadow=true;group.add(crown)}group.position.set(x,0,z);scene.add(group);worldObjects.push({mesh:group,kind:'tree',hp:4})}
+function makeRock(x,z){let o=addMesh(new THREE.DodecahedronGeometry(.75,1),mat('#899b98'),x,.48,z,'rock');o.scale.set(1.2,.8,1);}
+function makeFirstPersonArms(){
+ toolRig=new THREE.Group();camera.add(toolRig);toolRig.position.set(.48,-.48,-.78);
+ const skin=mat('#e6a66f'),shirt=mat('#3e8b65'),dark=mat('#61452f'),metal=mat('#aab8b7');
+ armR=new THREE.Group();armR.position.set(.12,-.02,0);toolRig.add(armR);
+ let sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,.48,8),shirt);sleeve.rotation.z=-.42;sleeve.position.set(-.04,-.17,.03);armR.add(sleeve);
+ let hand=new THREE.Mesh(new THREE.SphereGeometry(.115,10,8),skin);hand.position.set(-.12,-.39,-.02);armR.add(hand);
+ axeHandle=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.65,8),dark);axeHandle.rotation.z=-.55;axeHandle.position.set(-.2,-.24,-.18);armR.add(axeHandle);
+ axeBlade=new THREE.Mesh(new THREE.BoxGeometry(.28,.22,.055),metal);axeBlade.position.set(-.39,.04,-.18);axeBlade.rotation.z=-.35;armR.add(axeBlade);
+ spearVisual=new THREE.Group();let shaft=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.95,7),dark);shaft.rotation.z=-.55;shaft.position.set(-.2,-.2,-.18);spearVisual.add(shaft);let tip=new THREE.Mesh(new THREE.ConeGeometry(.11,.34,6),metal);tip.rotation.z=-.55;tip.position.set(-.48,.28,-.18);spearVisual.add(tip);armR.add(spearVisual);spearVisual.visible=false;
+ armL=new THREE.Group();armL.position.set(-.3,-.1,-.02);toolRig.add(armL);
+ let sleeveL=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,.42,8),shirt);sleeveL.rotation.z=.5;sleeveL.position.set(.03,-.13,.08);armL.add(sleeveL);
+ let handL=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),skin);handL.position.set(.12,-.34,-.02);armL.add(handL);
 }
-function startHost(){
- if(!window.Peer)return $('lobbyMsg').textContent='联机组件加载失败，请刷新页面后重试。';
- let code=String(Math.floor(100000+Math.random()*900000));peer=new Peer('island-'+code);
- peer.on('open',()=>{begin(code,true,null);$('lobbyMsg').textContent='房间创建成功：'+code});
- peer.on('connection',c=>{if(Object.keys(state.players).length>=4){c.on('open',()=>c.send({type:'error',message:'房间已满'}));c.close();return}connections.push(c);let id='p'+Math.random().toString(36).slice(2,8);c.on('open',()=>{c.peerId=id;state.players[id]=newPlayer(id,'玩家'+(Object.keys(state.players).length));c.send({type:'welcome',id,state,room});say('有新伙伴加入了！');sendAll();render()});c.on('data',m=>{if(m.type==='action')handleAction(id,m.action,m.data||{});if(m.type==='move')movePlayer(id,m.dir)});c.on('close',()=>{delete state.players[id];connections=connections.filter(x=>x!==c);say('一位玩家离开了。');sendAll();render()})});
- peer.on('error',e=>{$('lobbyMsg').textContent='联机连接失败：'+e.type+'。请刷新后再试。'});
+
+function spawnMonster(x,z){
+ const g=new THREE.Group();
+ const fur=mat('#547b45'),belly=mat('#a8b879'),eye=mat('#f7e8a0'),pupil=mat('#26352a');
+ const body=new THREE.Mesh(new THREE.SphereGeometry(.62,12,10),fur);body.scale.set(1,.78,1.18);body.position.y=.72;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.43,12,10),fur);head.position.set(0,1.18,-.48);g.add(head);
+ const muzzle=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),belly);muzzle.position.set(0,1.08,-.82);g.add(muzzle);
+ for(const side of [-1,1]){let e=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),eye);e.position.set(side*.18,1.3,-.82);g.add(e);let p=new THREE.Mesh(new THREE.SphereGeometry(.035,6,6),pupil);p.position.set(side*.18,1.3,-.88);g.add(p)}
+ for(let i=0;i<4;i++){let leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.42,7),fur);leg.position.set(i<2?-.34:.34,.27,i%2?-.35:.35);g.add(leg)}
+ g.position.set(x,0,z);scene.add(g);monsters.push({mesh:g,hp:100,speed:1.15,hitAt:0,phase:Math.random()*6});
 }
-function joinRoom(code){
- if(!window.Peer)return $('lobbyMsg').textContent='联机组件加载失败，请刷新页面。';
- peer=new Peer();peer.on('open',()=>{let c=peer.connect('island-'+code,{reliable:true});conn=c;c.on('open',()=>{begin(code,false,c);$('status').textContent='已连接，等待世界数据…'});c.on('data',m=>{if(m.type==='welcome'){state=m.state;myId=m.id;render();say('成功加入荒岛！')}if(m.type==='state'){state=m.state;render()}if(m.type==='error'){$('lobbyMsg').textContent=m.message}if(m.type==='log')say(m.text)});c.on('error',()=>{$('lobbyMsg').textContent='连接失败，请确认房间号正确且房主在线。';$('game').style.display='none';$('lobby').style.display='block'});c.on('close',()=>say('与房主的连接已断开。'))});
- peer.on('error',e=>{$('lobbyMsg').textContent='连接失败：'+e.type+'。请检查房间号和网络。'});
+function makeMonsters(){for(let i=0;i<5;i++){let a=Math.random()*Math.PI*2,r=15+Math.random()*22;spawnMonster(Math.cos(a)*r,Math.sin(a)*r)}}
+function attackMonster(){
+ const now=Date.now();if(now-lastAttack<480)return;lastAttack=now;swing=1;
+ const dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+ let target=null,best=3.6;
+ for(const m of monsters){if(m.hp<=0)continue;let v=m.mesh.position.clone().sub(camera.position);let d=v.length();v.normalize();if(d<best&&v.dot(dir)>.58){best=d;target=m}}
+ if(target){target.hp-=weaponMode==="axe"&&axe?55:weaponMode==="spear"?42:25;target.mesh.rotation.x=-.22; $('hint').textContent=target.hp<=0?'野兽被击败了！':'命中野兽！';if(target.hp<=0){scene.remove(target.mesh);monsters=monsters.filter(m=>m!==target);berries+=2;$('hint').textContent='击败野兽，获得 2 个浆果！'}}
+ else $('hint').textContent='没有瞄准到攻击范围内的野兽';
+ updateHud();
 }
-let myId='host';
-$('create').onclick=startHost;$('joinToggle').onclick=()=>{$('joinBox').style.display=$('joinBox').style.display==='none'?'flex':'none'};
-$('join').onclick=()=>{let code=$('roomInput').value.trim();if(!/^\d{6}$/.test(code))return $('lobbyMsg').textContent='请输入 6 位数字房间号。';joinRoom(code)};
-$('copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(room);$('status').textContent='房间号已复制：'+room}catch(e){$('status').textContent='房间号：'+room+'（请手动复制）'}};
-$('leave').onclick=()=>{if(conn)conn.close();if(peer)peer.destroy();location.reload()};
-function sendState(){if(host)sendAll()}
-function nearest(p,type,max=65){let best=null,d=max;state.objects.forEach(o=>{if(type&&o.type!==type)return;let z=Math.hypot(o.x-p.x,o.y-p.y);if(z<d){d=z;best=o}});return best}
-function handleAction(id,action,data){
- if(!host||!state||state.over)return;let p=state.players[id];if(!p||!p.alive)return;
- if(action==='gather'){let o=nearest(p);if(!o)return logAll('附近没有资源，走近树木、石头或浆果吧。');if(o.type==='tree'){p.wood+=p.axe?4:2;o.hp--}else if(o.type==='rock'){p.stone+=p.pick?4:2;o.hp--}else{p.berries+=2;o.hp=0}if(o.hp<=0)state.objects=state.objects.filter(x=>x!==o);logAll(p.name+' 收集了资源。')}
- if(action==='eat'){if(p.berries<=0)return logAll(p.name+' 没有浆果了！');p.berries--;p.hunger=Math.min(100,p.hunger+35);logAll(p.name+' 吃了浆果。')}
- if(action==='build'){if(p.wood<8||p.stone<4)return logAll('建造篝火需要 8 木材和 4 石头。');p.wood-=8;p.stone-=4;state.fires.push({x:p.x,y:p.y});logAll(p.name+' 建造了一座篝火！')}
- if(action==='craftAxe'){if(p.axe)return logAll('你已经制作过斧头了。');if(p.wood<5||p.stone<3)return logAll('材料不足：需要 5 木材和 3 石头。');p.wood-=5;p.stone-=3;p.axe=true;logAll(p.name+' 制作了斧头！')}
- if(action==='craftPick'){if(p.pick)return logAll('你已经制作过石镐了。');if(p.wood<4||p.stone<5)return logAll('材料不足：需要 4 木材和 5 石头。');p.wood-=4;p.stone-=5;p.pick=true;logAll(p.name+' 制作了石镐！')}
- if(action==='craftArmor'){if(p.armor)return logAll('你已经有护甲了。');if(p.wood<3||p.stone<8)return logAll('材料不足：需要 3 木材和 8 石头。');p.wood-=3;p.stone-=8;p.armor=true;logAll(p.name+' 制作了护甲！')}
- if(action==='equip'){p.equipped=p.equipped==='tools'?'none':'tools';logAll(p.name+(p.equipped==='tools'?'装备了工具。':'收起了工具。'))}
- if(action==='attack'){let e=state.enemies.find(e=>Math.hypot(e.x-p.x,e.y-p.y)<65);if(e){e.hp-=2;if(e.hp<=0){state.enemies=state.enemies.filter(x=>x!==e);logAll(p.name+' 击退了一只夜行怪！')}}else logAll('附近没有怪物。')}
- sendAll();render()
+function respawnPlayer(){health=100;hunger=Math.max(35,hunger);stamina=100;camera.position.set(0,1.68,8);jumpY=jumpV=0;$('death').classList.add('hidden');$('hint').textContent='你重新回到了海滩';game=true;updateHud()}
+
+function init3D(){scene=new THREE.Scene();scene.background=new THREE.Color('#82d7e5');scene.fog=new THREE.Fog('#82d7e5',34,105);camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,180);camera.position.set(0,1.7,5);makeFirstPersonArms();renderer=new THREE.WebGLRenderer({canvas:$('scene'),antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;let hemi=new THREE.HemisphereLight('#d9f8ff','#55754a',2.0);scene.add(hemi);let sun=new THREE.DirectionalLight('#fff0c9',2.2);sun.position.set(-18,30,14);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+let sea=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat('#269eb5'));sea.rotation.x=-Math.PI/2;sea.position.y=-.18;scene.add(sea);let island=new THREE.Mesh(new THREE.CylinderGeometry(48,52,1.5,64),mat('#d8c17e'));island.position.y=-.1;scene.add(island);let grass=new THREE.Mesh(new THREE.CylinderGeometry(39,43,1.3,64),mat('#78b85d'));grass.position.y=.12;scene.add(grass);let inner=new THREE.Mesh(new THREE.CylinderGeometry(25,28,.7,48),mat('#559b55'));inner.position.y=.8;scene.add(inner);
+for(let i=0;i<115;i++){let a=Math.random()*Math.PI*2,r=7+Math.random()*32,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<39)makeTree(x,z)}for(let i=0;i<55;i++){let a=Math.random()*Math.PI*2,r=5+Math.random()*34;makeRock(Math.cos(a)*r,Math.sin(a)*r)}for(let i=0;i<35;i++){let a=Math.random()*Math.PI*2,r=5+Math.random()*32;let b=addMesh(new THREE.IcosahedronGeometry(.34,1),mat('#df5572'),Math.cos(a)*r,.35,Math.sin(a)*r,'berry');b.scale.set(1,0.7,1)}
+// beach palms and simple clouds
+for(let i=0;i<9;i++){let a=i/9*Math.PI*2,x=Math.cos(a)*39,z=Math.sin(a)*39;let p=addMesh(new THREE.CylinderGeometry(.12,.2,3,6),mat('#9c7143'),x,1.5,z);p.rotation.z=.18;for(let j=0;j<5;j++){let leaf=addMesh(new THREE.ConeGeometry(.18,2.6,5),mat('#4a9f56'),x+Math.cos(j*1.25)*1.05,3.1,z+Math.sin(j*1.25)*1.05);leaf.rotation.z=Math.cos(j*1.25)*.9;leaf.rotation.x=Math.sin(j*1.25)*.9}}
+makeMonsters();clock=new THREE.Clock();window.addEventListener('resize',resize);resize();animate()}
+function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);$('rotate').style.display=innerHeight>innerWidth?'block':'none'}
+function animate(){
+ requestAnimationFrame(animate);if(!renderer)return;
+ let dt=Math.min(clock.getDelta(),.04),now=performance.now();
+ if(game){
+  const moving=Math.hypot(move.x,move.y)>.08;
+  const sprinting=!!move.run&&moving&&stamina>0&&!crouching;
+  const speed=crouching?2.2:(sprinting?8:5);
+  if(sprinting)stamina=Math.max(0,stamina-dt*23);else stamina=Math.min(100,stamina+dt*(crouching?10:16));
+  let forward=move.y,side=move.x;
+  let dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;
+  let dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed*dt;
+  camera.position.x+=dx;camera.position.z+=dz;
+  let d=Math.hypot(camera.position.x,camera.position.z);if(d>42){camera.position.x*=42/d;camera.position.z*=42/d}
+  if(jumpV!==0||jumpY>0){jumpV-=18*dt;jumpY+=jumpV*dt;if(jumpY<=0){jumpY=0;jumpV=0;landPulse=.12}}
+  landPulse=Math.max(0,landPulse-dt);
+  const bob=moving?Math.sin(now*(sprinting?.018:.012))*(sprinting?.055:.028):0;
+  const targetY=(crouching?1.05:1.68)+jumpY+bob-landPulse*.35;
+  camera.position.y+=(targetY-camera.position.y)*Math.min(1,dt*18);
+  camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+  if(toolRig){toolRig.position.y=-.48+(moving?Math.sin(now*.012)*.018:0);toolRig.rotation.x=(moving?Math.sin(now*.012)*.025:0)+(swing>0?-Math.sin((1-swing)*Math.PI)*1.25:0);toolRig.rotation.z=swing>0?Math.sin((1-swing)*Math.PI)*.55:0;armL.rotation.x=moving?Math.sin(now*.012+.8)*.035:0}
+  if(swing>0)swing=Math.max(0,swing-dt*2.8);
+  monsterClock+=dt;
+  for(const m of monsters){
+   const dx=camera.position.x-m.mesh.position.x,dz=camera.position.z-m.mesh.position.z,dist=Math.hypot(dx,dz);
+   if(dist>1.65&&dist<25){m.mesh.position.x+=(dx/dist)*m.speed*dt;m.mesh.position.z+=(dz/dist)*m.speed*dt;m.mesh.rotation.y=Math.atan2(-dx,-dz)}
+   m.phase+=dt*7;m.mesh.position.y=Math.abs(Math.sin(m.phase))*.045;
+   if(dist<1.75&&Date.now()-m.hitAt>1450){m.hitAt=Date.now();health=Math.max(0,health-(crouching?5:9));$('hint').textContent='野兽攻击了你！';if(health<=0){game=false;$('death').classList.remove('hidden')}}
+  }
+  if(monsters.length<5&&monsterClock>24){monsterClock=0;let a=Math.random()*Math.PI*2;spawnMonster(Math.cos(a)*30,Math.sin(a)*30)}
+
+  if(Date.now()-lastSend>100){sendPosition();lastSend=Date.now()}
+  walking+=dt;hunger=Math.max(0,hunger-dt*.12);if(hunger<=0)health=Math.max(0,health-dt*.2);updateHud();
+ }
+ renderer.render(scene,camera)
 }
-function logAll(t){say(t);connections.forEach(c=>{if(c.open)c.send({type:'log',text:t})})}
-function movePlayer(id,dir){if(!host||!state)return;let p=state.players[id];if(!p||!p.alive)return;let v=4.2,dx=0,dy=0;if(dir==='up')dy=-1;if(dir==='down')dy=1;if(dir==='left')dx=-1;if(dir==='right')dx=1;let a=cameraAngle*Math.PI/2,wx=dx*Math.cos(a)-dy*Math.sin(a),wy=dx*Math.sin(a)+dy*Math.cos(a);p.x+=wx*v;p.y+=wy*v;p.x=Math.max(25,Math.min(W-25,p.x));p.y=Math.max(25,Math.min(H-25,p.y));p.dir=dir;p.moving=true}
-function movement(dir){if(host)movePlayer('host',dir);else if(conn&&conn.open)conn.send({type:'move',dir})}
-document.querySelectorAll('[data-move]').forEach(b=>{let d=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[d]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[d]=false))});
-window.addEventListener('keydown',e=>{let m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])keys[m[e.key]]=true});
-window.addEventListener('keyup',e=>{let m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])keys[m[e.key]]=false});
-$('craftAxe').onclick=()=>sendAction('craftAxe');$('craftPick').onclick=()=>sendAction('craftPick');$('craftArmor').onclick=()=>sendAction('craftArmor');$('equip').onclick=()=>sendAction('equip');$('rotateLeft').onclick=()=>{cameraAngle=(cameraAngle+3)%4;draw()};$('rotateRight').onclick=()=>{cameraAngle=(cameraAngle+1)%4;draw()};$('gather').onclick=()=>sendAction('gather');$('eat').onclick=()=>sendAction('eat');$('build').onclick=()=>sendAction('build');$('attack').onclick=()=>sendAction('attack');
-function gameTick(){if(!host||!state||state.over)return;state.tick++;let t=state.tick%1200;state.night=t>800;
- Object.values(state.players).forEach(p=>{if(!p.alive)return;p.hunger=Math.max(0,p.hunger-.012);if(p.hunger<=0)p.hp=Math.max(0,p.hp-.035);if(state.night){let safe=state.fires.some(f=>Math.hypot(f.x-p.x,f.y-p.y)<100);if(!safe&&Math.random()<.018)p.hp=Math.max(0,p.hp-.6)}if(p.hp<=0)p.alive=false});
- if(state.night&&state.tick%150===0&&state.enemies.length<8)state.enemies.push({x:rand(20,W-20),y:rand(20,H-20),hp:3});
- state.enemies.forEach(e=>{let ps=Object.values(state.players).filter(p=>p.alive);if(!ps.length)return;ps.sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y));let p=ps[0],dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*.65;e.y+=dy/d*.65;if(d<18&&Math.random()<.05)p.hp=Math.max(0,p.hp-(p.armor?.35:.7))});
- if(state.tick%100===0){state.day++;logAll('第 '+state.day+' 天开始了。')}
- if(state.tick%5===0)sendAll();
-}
-setInterval(()=>{if(!state||!$('game').style.display||$('game').style.display==='none')return;let dirs=['up','down','left','right'].filter(d=>keys[d]);if(dirs.length)movement(dirs[0]);},45);
-setInterval(gameTick,100);
-function iso(x,y){let me=state?.players[myId]||state?.players.host||{x:W/2,y:H/2};let dx=x-me.x,dy=y-me.y,a=-cameraAngle*Math.PI/2,rx=dx*Math.cos(a)-dy*Math.sin(a),ry=dx*Math.sin(a)+dy*Math.cos(a);return {x:360+(rx-ry)*.205,y:240+(rx+ry)*.105}}
-function ellipse(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
-function tree(o){let q=iso(o.x,o.y),x=q.x,y=q.y;ellipse(x,y+13,22,9,'#173b35aa');ctx.fillStyle='#80502e';ctx.fillRect(x-5,y-25,10,35);ctx.fillStyle='#a66b3c';ctx.fillRect(x-3,y-24,3,31);ellipse(x,y-29,24,18,'#145338');ellipse(x-9,y-38,17,15,'#28784a');ellipse(x+9,y-35,16,14,'#35965a');ellipse(x-2,y-47,11,10,'#4aaa66');ellipse(x-8,y-42,5,4,'#75c879')}
-function rock(o){let q=iso(o.x,o.y),x=q.x,y=q.y;ellipse(x,y+8,17,7,'#173b35aa');ctx.fillStyle='#687d7a';ctx.beginPath();ctx.moveTo(x-17,y+4);ctx.lineTo(x-12,y-10);ctx.lineTo(x-2,y-20);ctx.lineTo(x+12,y-14);ctx.lineTo(x+18,y+3);ctx.lineTo(x+9,y+10);ctx.closePath();ctx.fill();ctx.fillStyle='#a9bbb0';ctx.beginPath();ctx.moveTo(x-12,y-9);ctx.lineTo(x-2,y-20);ctx.lineTo(x+7,y-14);ctx.lineTo(x+1,y-2);ctx.closePath();ctx.fill();ctx.fillStyle='#455c59';ctx.beginPath();ctx.moveTo(x+1,y-2);ctx.lineTo(x+7,y-14);ctx.lineTo(x+18,y+3);ctx.lineTo(x+9,y+10);ctx.closePath();ctx.fill()}
-function draw(){
- if(!state)return;ctx.clearRect(0,0,W,H);
- // deep-water background and a soft island shoreline
- let sea=ctx.createLinearGradient(0,0,W,H);sea.addColorStop(0,'#2e9db0');sea.addColorStop(1,'#17657b');ctx.fillStyle=sea;ctx.fillRect(0,0,W,H);
- for(let i=0;i<95;i++){let x=(i*83+19)%W,y=(i*47+13)%H;ctx.strokeStyle='#c2f4e01c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,4+(i%4)*2,.2,2.5);ctx.stroke()}
- let island=[iso(0,0),iso(W,0),iso(W,H),iso(0,H)];ctx.beginPath();island.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle='#c9b477';ctx.fill();ctx.lineWidth=17;ctx.strokeStyle='#e7d49a';ctx.stroke();
- ctx.save();ctx.beginPath();island.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.clip();let sand=ctx.createLinearGradient(0,70,0,410);sand.addColorStop(0,'#cbbd7a');sand.addColorStop(.35,'#8cae68');sand.addColorStop(1,'#477e50');ctx.fillStyle=sand;ctx.fillRect(0,0,W,H);
- // stylized grass patches and winding pale path
- for(let i=0;i<170;i++){let x=(i*137)%W,y=(i*71)%H;let q=iso(x,y);ellipse(q.x,q.y,2+(i%3),1.5,'#e3ed9b33')}
- ctx.restore();
- // distant terrain landmarks: mountain ridges and a winding river, clipped to the island view
- ctx.save();ctx.globalAlpha=.8;let m=iso(1350,260);ctx.fillStyle='#55756b';ctx.beginPath();ctx.moveTo(m.x-95,m.y+45);ctx.lineTo(m.x-38,m.y-75);ctx.lineTo(m.x+8,m.y-20);ctx.lineTo(m.x+60,m.y-105);ctx.lineTo(m.x+120,m.y+45);ctx.closePath();ctx.fill();ctx.fillStyle='#d8e4cf';ctx.beginPath();ctx.moveTo(m.x-38,m.y-75);ctx.lineTo(m.x-18,m.y-34);ctx.lineTo(m.x+8,m.y-20);ctx.closePath();ctx.fill();ctx.restore();
- // draw resources sorted by depth for convincing overlap
- let items=state.objects.map(o=>({kind:o.type,obj:o,depth:o.x/W+o.y/H}));Object.values(state.players).forEach(p=>items.push({kind:'player',obj:p,depth:p.x/W+p.y/H}));state.fires.forEach(f=>items.push({kind:'fire',obj:f,depth:f.x/W+f.y/H}));state.enemies.forEach(e=>items.push({kind:'enemy',obj:e,depth:e.x/W+e.y/H}));items.sort((a,b)=>a.depth-b.depth);
- items.forEach(it=>{let o=it.obj,q=iso(o.x,o.y),x=q.x,y=q.y;if(it.kind==='tree')tree(o);else if(it.kind==='rock')rock(o);else if(it.kind==='berry'){ellipse(x,y+4,9,4,'#173b35aa');ctx.fillStyle='#e95770';ctx.beginPath();ctx.arc(x-4,y-2,5,0,Math.PI*2);ctx.arc(x+4,y-3,5,0,Math.PI*2);ctx.arc(x,y-7,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#80bd62';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-10);ctx.lineTo(x+4,y-15);ctx.stroke()}else if(it.kind==='fire'){ellipse(x,y+7,18,7,'#38261e');ctx.fillStyle='#8c5731';ctx.fillRect(x-13,y-1,26,5);ctx.save();ctx.shadowColor='#ff9c32';ctx.shadowBlur=25;ctx.font='27px sans-serif';ctx.fillText('🔥',x-14,y-5);ctx.restore()}else if(it.kind==='enemy'){ellipse(x,y+8,15,6,'#172c2b99');ctx.font='26px sans-serif';ctx.fillText('👾',x-13,y+8)}else{ellipse(x,y+9,15,6,'#173b35aa');ctx.font='26px sans-serif';let bob=o.moving?Math.sin(walkFrame)*3:0;ctx.fillText(o.alive?'🧑':'💀',x-13,y+8+bob);o.moving=false;ctx.fillStyle='#10221c';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(o.name,x,y-23);ctx.textAlign='left';ctx.fillStyle='#203a2c';ctx.fillRect(x-15,y-19,30,4);ctx.fillStyle='#a5ed70';ctx.fillRect(x-15,y-19,30*Math.max(0,o.hp)/100,4)}});
- // day/night atmosphere overlay with firelight glow
- if(state.night){ctx.fillStyle='#07102b88';ctx.fillRect(0,0,W,H);state.fires.forEach(f=>{let q=iso(f.x,f.y);let g=ctx.createRadialGradient(q.x,q.y,5,q.x,q.y,115);g.addColorStop(0,'#ffb44c66');g.addColorStop(1,'#ffb44c00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,115,0,Math.PI*2);ctx.fill();ctx.font='27px sans-serif';ctx.fillText('🔥',q.x-14,q.y-5)})}
- ctx.fillSt
+function begin(code,isHost,c){room=code;host=isHost;conn=c;game=true;$('lobby').style.display='none';$('hud').style.display='block';$('roomLabel').textContent=code||'单人';camera.position.set(0,1.7,8);yaw=0;msg('');updateHud();if(host)broadcast({type:'joined',id:'房主'});}
+function updateHud(){$('hp').textContent=Math.ceil(health);$('food').textContent=Math.ceil(hunger);$('wood').textContent=wood;$('stone').textContent=stone;$('berry').textContent=berries;$('hpbar').style.width=health+'%';$('foodbar').style.width=hunger+'%';$('stamina').textContent=Math.ceil(stamina);$('staminabar').style.width=stamina+'%';$('players').textContent='在线玩家：'+(1+connections.filter(c=>c.open).length)+'/4'}
+function broadcast(data){connections.forEach(c=>{if(c.open)try{c.send(data)}catch(e){}})}function sendPosition(){let p={type:'pos',x:camera.position.x,z:camera.position.z,yaw};if(host)broadcast(p);else if(conn&&conn.open)conn.send(p)}
+function addRemote(id){if(remoteMeshes[id])return;let g=new THREE.Group();let body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.75,4,7),mat('#f0a45c'));body.position.y=1.1;g.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),mat('#ffd39c'));head.position.y=1.85;g.add(head);scene.add(g);remoteMeshes[id]=g}
+function handlePeerMessage(c,m){if(m.type==='pos'){let id=c.peer;if(!remoteMeshes[id])addRemote(id);remoteMeshes[id].position.set(m.x,0,m.z);remoteMeshes[id].rotation.y=m.yaw||0}if(m.type==='action'){if(host)doAction(m.action);else if(m.action==='log')$('hint').textContent=m.text}if(m.type==='welcome'){$('hint').textContent='已加入房间，和伙伴一起探索吧！'}}
+async function createRoom(){let b=$('create');b.disabled=true;msg('正在加载联机组件…');if(!await loadPeer()){msg('PeerJS 加载失败。请检查网络后重试。');b.disabled=false;return}let code=String(Math.floor(100000+Math.random()*900000));try{peer=new Peer('island-'+code);let timer=setTimeout(()=>{if(!game){msg('连接服务器超时，请切换网络后重试。');b.disabled=false;peer&&peer.destroy()}},18000);peer.on('open',()=>{clearTimeout(timer);begin(code,true,null);msg('房间创建成功')});peer.on('connection',c=>{if(connections.length>=3){c.close();return}connections.push(c);c.on('data',m=>handlePeerMessage(c,m));c.on('open',()=>{c.send({type:'welcome'});addRemote(c.peer);broadcast({type:'joined'})});c.on('close',()=>{if(remoteMeshes[c.peer])scene.remove(remoteMeshes[c.peer]);delete remoteMeshes[c.peer]})});peer.on('error',e=>{msg('联机错误：'+e.type);b.disabled=false})}catch(e){msg('创建失败：'+e.message);b.disabled=false}}
+async function joinRoom(){let code=$('roomCode').value.trim();if(!/^\d{6}$/.test(code)){msg('请输入 6 位房间号');return}msg('正在连接房间…');if(!await loadPeer()){msg('PeerJS 加载失败，请检查网络');return}peer=new Peer();peer.on('open',()=>{conn=peer.connect('island-'+code,{reliable:true});let timer=setTimeout(()=>{if(!game){msg('连接超时，请检查房间号或房主网络');peer.destroy()}},16000);conn.on('open',()=>{clearTimeout(timer);begin(code,false,conn);conn.send({type:'hello'});$('hint').textContent='已连接，开始探索吧！'});conn.on('data',m=>handlePeerMessage(conn,m));conn.on('error',e=>msg('连接失败：'+e.type));conn.on('close',()=>{$('hint').textContent='与房主断开连接'})});peer.on('error',e=>msg('联机错误：'+e.type))}
+function doAction(action){if(action==='gather'){swing=1;let target=worldObjects.filter(o=>{if(!o.mesh.visible)return false;let v=o.mesh.position.clone().sub(camera.position);let dist=v.length();v.normalize();let dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));return dist<4.2&&v.dot(dir)>.45}).sort((a,b)=>a.mesh.position.distanceTo(camera.position)-b.mesh.position.distanceTo(camera.position))[0];if(!target){$('hint').textContent='附近没有可采集的资源';return}if(target.kind==='tree')wood+=axe?3:1;if(target.kind==='rock')stone+=axe?2:1;if(target.kind==='berry')berries+=1;target.hp--;if(target.hp<=0){target.mesh.visible=false;worldObje
