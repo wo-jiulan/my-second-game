@@ -1,0 +1,93 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>荒岛求生</title>
+<style>
+*{box-sizing:border-box}body,html{margin:0;width:100%;height:100%;overflow:hidden;background:#122;color:#fff;font-family:sans-serif;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%}
+#lobby{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#0b1f1d;padding:16px}
+.box{width:min(420px,100%);background:#173632;padding:18px;border-radius:16px;text-align:center}
+button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;background:#9ef06b;color:#122}
+button.g{background:#385e58;color:#fff}
+#hud{position:fixed;inset:0;display:none;pointer-events:none}
+.bar{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px}
+.tag{background:#0009;padding:6px 9px;border-radius:9px}
+#tip{position:fixed;top:48px;left:50%;transform:translateX(-50%);background:#000b;padding:5px 10px;border-radius:8px;font-size:12px}
+#joy{position:fixed;left:14px;bottom:14px;width:104px;height:104px;border-radius:50%;background:#fff2;pointer-events:auto}
+#knob{position:relative;left:32px;top:32px;width:40px;height:40px;border-radius:50%;background:#9ef06b}
+.btns{position:fixed;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,64px);gap:6px;pointer-events:auto}
+.btns button{padding:9px 4px;font-size:11px}
+#panel{position:fixed;inset:12%;z-index:8;display:none;background:#102926;border:1px solid #fff3;border-radius:14px;padding:14px;overflow:auto;pointer-events:auto}
+</style>
+<canvas id="c"></canvas>
+<div id="lobby"><div class="box">
+  <h2 style="margin:0 0 8px">🏝️ 荒岛求生 · 极简稳定版</h2>
+  <p style="font-size:12px;color:#cde">进度：<b id="pct">100%</b> · <span id="st">已就绪</span></p>
+  <button id="go">▶ 单人开局</button>
+</div></div>
+<div id="hud">
+  <div class="bar">
+    <div class="tag" id="stat">❤️100 🍖100 💧100 ☀️第1天</div>
+    <div class="tag" id="bag">🪵4 🪨3 🥩1 🔥0</div>
+  </div>
+  <div id="tip">摇杆走位，右边按钮采集/打怪/建篝火</div>
+  <div id="joy"><div id="knob"></div></div>
+  <div class="btns">
+    <button id="atk">⚔️打怪</button>
+    <button id="gat" class="g">🪓采集</button>
+    <button id="bld" class="g">🔥篝火</button>
+    <button id="cok" class="g">🍖烤肉</button>
+    <button id="rst" class="g">🛏️休息</button>
+    <button id="drk" class="g">💧喝水</button>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id),c=$('c'),ctx=c.getContext('2d');
+const g={on:0,hp:100,food:100,water:100,day:1,t:.3,x:0,y:0,vx:0,vy:0,wood:4,stone:3,meat:1,fire:0,mobs:[],joy:null,mx:0,my:0};
+for(let i=0;i<5;i++)g.mobs.push({x:(i-2)*70,y:-120,hp:40});
+function fit(){c.width=innerWidth;c.height=innerHeight} fit(); addEventListener('resize',fit);
+function tip(s){$('tip').textContent=s}
+function hud(){
+  const n=g.t<.22||g.t>.78;
+  $('stat').textContent=`❤️${g.hp|0} 🍖${g.food|0} 💧${g.water|0} ${n?'🌙':'☀️'}第${g.day}天`;
+  $('bag').textContent=`🪵${g.wood} 🪨${g.stone} 🥩${g.meat} 🔥${g.fire}`;
+}
+$('go').onclick=()=>{g.on=1;$('lobby').style.display='none';$('hud').style.display='block';hud()};
+$('gat').onclick=()=>{g.wood+=2;g.stone+=1;tip('采集 +2木 +1石');hud()};
+$('bld').onclick=()=>{if(g.wood<3)return tip('需要3木');g.wood-=3;g.fire++;tip('建好篝火，可休息');hud()};
+$('cok').onclick=()=>{if(g.meat<1)return tip('没肉了');g.meat--;g.food=Math.min(100,g.food+35);g.hp=Math.min(100,g.hp+15);tip('烤肉回血');hud()};
+$('rst').onclick=()=>{if(!g.fire)return tip('先建篝火');g.day++;g.t=.3;g.hp=100;tip('休息到天亮');hud()};
+$('drk').onclick=()=>{g.water=Math.min(100,g.water+30);tip('喝水+30');hud()};
+$('atk').onclick=()=>{
+  let hit=0;
+  for(let i=g.mobs.length-1;i>=0;i--){
+    const m=g.mobs[i],d=Math.hypot(m.x-g.x,m.y-g.y);
+    if(d<140){m.hp-=20;hit++;if(m.hp<=0){g.mobs.splice(i,1);g.meat+=2;g.mobs.push({x:(Math.random()-.5)*360,y:(Math.random()-.5)*360,hp:40})}}
+  }
+  tip(hit?`打中${hit}只怪物`:'靠近红点再打');hud();
+};
+const joy=$('joy'),knob=$('knob');
+joy.ontouchstart=e=>{g.joy=e.changedTouches[0].identifier};
+joy.ontouchmove=e=>{for(const t of e.changedTouches)if(t.identifier===g.joy){const r=joy.getBoundingClientRect(),dx=t.clientX-r.left-52,dy=t.clientY-r.top-52,d=Math.hypot(dx,dy),m=32,nx=d>m?dx/d*m:dx,ny=d>m?dy/d*m:dy;knob.style.left=32+nx+'px';knob.style.top=32+ny+'px';g.mx=nx/m;g.my=ny/m}};
+joy.ontouchend=joy.ontouchcancel=()=>{g.joy=null;g.mx=g.my=0;knob.style.left='32px';knob.style.top='32px'};
+let last=0;
+function loop(ts){
+  requestAnimationFrame(loop);if(!g.on)return;
+  const dt=Math.min(.05,(ts-last)/1000)||0;last=ts;
+  g.t=(g.t+dt*.01)%1;if(g.t<.01)g.day++;
+  g.food=Math.max(0,g.food-dt*.4);g.water=Math.max(0,g.water-dt*.6);
+  if(g.food<=0||g.water<=0)g.hp=Math.max(0,g.hp-dt*2);
+  g.x+=g.mx*150*dt;g.y+=g.my*150*dt;
+  const night=g.t<.22||g.t>.78;
+  ctx.fillStyle=night?'#0d1b2a':'#3b8d5c';ctx.fillRect(0,0,c.width,c.height);
+  ctx.save();ctx.translate(c.width/2-g.x,c.height/2-g.y);
+  for(const m of g.mobs){
+    const dx=g.x-m.x,dy=g.y-m.y,d=Math.hypot(dx,dy)||1;
+    if(d<260){m.x+=dx/d*(night?75:40)*dt;m.y+=dy/d*(night?75:40)*dt}
+    if(d<24&&Math.random()<dt*1.2){g.hp=Math.max(0,g.hp-(night?14:8));tip('被怪物咬了！')}
+    ctx.fillStyle='#ff595e';ctx.beginPath();ctx.arc(m.x,m.y,11,0,7);ctx.fill();
+  }
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(g.x,g.y,9,0,7);ctx.fill();
+  ctx.restore();
+  if(g.hp<=0){g.hp=100;g.food=80;g.water=80;g.x=g.y=0;tip('倒下后在营地重生')}
+  hud();
+}
+requestAnimationFrame(loop);
+</script>
