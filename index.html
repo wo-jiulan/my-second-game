@@ -1,168 +1,430 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#73c9d8"><meta name="screen-orientation" content="landscape"><meta name="x5-orientation" content="landscape"><meta name="x5-fullscreen" content="true"><title>荒岛求生 Online · 3D 第一人称</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#6ec5d6">
+<title>荒岛求生 · 3D 生存进化</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#78cddd;color:#fff;font-family:system-ui,"Microsoft Yahei",sans-serif;touch-action:none}#scene{position:fixed;inset:0;width:100%;height:100%;display:block}#lobby{position:fixed;z-index:5;inset:0;display:grid;place-items:center;background:linear-gradient(#123d4dcc,#09221ddd);padding:18px}.card{width:min(440px,100%);padding:22px;border:1px solid #ffffff35;border-radius:22px;background:#183c32ed;box-shadow:0 18px 60px #0007}.card h1{margin:0 0 6px;color:#d7ff9c;font-size:26px}.muted{color:#c3d8cb;font-size:13px;line-height:1.5}.row{display:flex;gap:8px;margin-top:12px}.row>*{min-width:0;flex:1}button,input{border:0;border-radius:13px;padding:12px;font-size:15px;font-weight:800}button{background:linear-gradient(#d9ff9c,#88d15d);color:#1d351d;box-shadow:0 4px 0 #477c39}button.alt{background:linear-gradient(#587a70,#34574e);color:white;box-shadow:0 4px 0 #203d35}button:disabled{opacity:.5}input{background:#0b2824;color:#fff;border:1px solid #80aa91}#lobbyMsg{min-height:28px;margin:10px 0 0;color:#d8edcf;font-size:13px}.loadbox{margin-top:12px}.loadmeta{display:flex;justify-content:space-between;gap:8px;color:#d9efce;font-size:12px;margin-bottom:6px}.loadtrack{height:10px;border-radius:20px;background:#071e19;overflow:hidden;border:1px solid #ffffff30}.loadfill{height:100%;width:3%;border-radius:20px;background:linear-gradient(90deg,#8edb65,#e1ff9b);transition:width .25s ease;box-shadow:0 0 12px #b5ff7b88}#loadDetail{margin-top:6px;color:#b8d5c0;font-size:11px}#hud{position:fixed;z-index:2;inset:0;pointer-events:none;display:none}.top{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);display:flex;justify-content:space-between;gap:8px}.chip{background:#102c28b8;border:1px solid #ffffff2a;border-radius:12px;padding:7px 10px;font-size:12px;text-shadow:0 1px 3px #000}.bars{display:flex;gap:6px}.bar{width:72px;height:7px;border-radius:8px;background:#18352e;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:#9ee46d;width:100%}#hint{position:absolute;left:50%;top:20%;transform:translateX(-50%);padding:7px 12px;border-radius:12px;background:#0d2a25aa;font-size:12px;white-space:nowrap}.cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;color:#fff;text-shadow:0 1px 4px #000}.controls{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:12px;right:12px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}.joy{width:116px;height:116px;border-radius:50%;background:#163c3290;border:2px solid #d7f5c477;position:relative;pointer-events:auto}.knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#d8ff9bba;left:32px;top:32px;border:2px solid #fff8}.actions{display:grid;grid-template-columns:repeat(2,58px);gap:8px;pointer-events:auto}.actions button{height:48px;padding:3px;font-size:11px;border-radius:14px}.actions button.big{grid-column:span 2}.look{position:absolute;right:0;top:22%;width:55%;height:50%;pointer-events:auto}.bottomline{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 140px);left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}.bottomline button{font-size:11px;padding:8px 10px}.panel{position:absolute;right:10px;top:55px;background:#102c28cc;padding:8px 10px;border-radius:12px;font-size:11px;max-width:180px}.hidden{display:none!important}@media (orientation:landscape){.card{width:min(560px,92vw);padding:18px 24px}.card h1{font-size:clamp(22px,4vw,30px)}.row{margin-top:10px}}@media (orientation:portrait){#rotate{display:block}#lobby .card{max-height:88dvh;overflow:auto}}#rotate{display:none;position:fixed;z-index:9;inset:0;background:#102b25;color:white;text-align:center;padding:25vh 24px;font-size:20px;font-weight:800}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#6ec5d6;color:#fff;font-family:system-ui,"Microsoft Yahei",sans-serif;touch-action:none}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+#lobby{position:fixed;z-index:20;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 20%,#1c5b59cc,#091918ee);padding:16px}
+.card{width:min(520px,100%);padding:20px;border:1px solid #ffffff33;border-radius:20px;background:#112c29f0;box-shadow:0 20px 60px #0009}
+.card h1{margin:0 0 6px;color:#d8ff9c;font-size:24px}.muted{color:#bfd8cf;font-size:12px;line-height:1.5}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}
+button,input,select{border:0;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700}
+button{background:linear-gradient(#d8ff9c,#78c953);color:#142b14;box-shadow:0 3px 0 #3f732c;cursor:pointer}
+button.alt{background:linear-gradient(#4c736b,#2c4b45);color:#fff;box-shadow:0 3px 0 #182e29}
+button.warn{background:linear-gradient(#f09a58,#b8562b);color:#fff;box-shadow:0 3px 0 #6e2f14}
+button:disabled{opacity:.5}
+input{background:#091e1b;color:#fff;border:1px solid #6b9682}
+.loadbox{margin-top:12px}.loadmeta{display:flex;justify-content:space-between;font-size:12px;color:#d9f5ce;margin-bottom:5px}
+.loadtrack{height:9px;border-radius:99px;background:#071714;overflow:hidden;border:1px solid #ffffff28}
+.loadfill{height:100%;width:8%;background:linear-gradient(90deg,#7fe066,#e6ff9e);transition:width .2s}
+#hud{position:fixed;z-index:5;inset:0;pointer-events:none;display:none}
+.top{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chip{background:#0d2522c4;border:1px solid #ffffff26;border-radius:12px;padding:7px 10px;font-size:12px;backdrop-filter:blur(4px)}
+.bars{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}.bar{width:62px;height:6px;border-radius:6px;background:#1a3833;overflow:hidden;margin-top:2px}.bar i{display:block;height:100%;width:100%}
+#hpbar{background:#ff6b6b}#foodbar{background:#ffa94d}#waterbar{background:#4dabf7}#stbar{background:#9ee46d}
+#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;text-shadow:0 0 6px #000}
+#dmgFlash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle,transparent 45%,#ff222288 100%);transition:opacity .12s}
+#hint{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:#0b211ecc;padding:6px 12px;border-radius:10px;font-size:12px;white-space:nowrap}
+.controls{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 12px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+.joy{width:112px;height:112px;border-radius:50%;background:#13383199;border:2px solid #d2f5c066;position:relative;pointer-events:auto}
+.knob{position:absolute;width:46px;height:46px;border-radius:50%;background:#d8ff9bcc;left:33px;top:33px}
+#look{position:absolute;right:0;top:16%;width:58%;height:56%;pointer-events:auto}
+.actions{display:grid;grid-template-columns:repeat(3,64px);gap:6px;pointer-events:auto}
+.actions button{height:44px;padding:2px;font-size:11px;border-radius:11px}
+.hotbar{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 116px);left:50%;transform:translateX(-50%);display:flex;gap:5px;pointer-events:auto;flex-wrap:wrap;justify-content:center;max-width:96vw}
+.slot{background:#0e2724cc;border:1px solid #ffffff30;border-radius:9px;padding:5px 8px;font-size:11px;color:#fff;box-shadow:none}
+.slot.active{border-color:#d8ff9c;background:#245245ee}
+#drawer{position:fixed;z-index:15;inset:8% 6%;background:#0e2522f5;border:1px solid #ffffff36;border-radius:18px;padding:14px;display:none;overflow:auto;pointer-events:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;margin-top:10px}
+.recipe{background:#183a35;border:1px solid #ffffff22;border-radius:12px;padding:9px;font-size:12px}
+.recipe button{width:100%;margin-top:6px;padding:6px;font-size:12px}
+#death{position:fixed;z-index:25;inset:0;background:#081412e6;display:none;place-items:center;text-align:center;padding:24px}
+#rotate{display:none;position:fixed;z-index:30;inset:0;background:#0d2522;place-items:center;text-align:center;font-size:19px;font-weight:800}
+@media (orientation:portrait){#rotate{display:grid}}
+.hidden{display:none!important}
 </style>
-</head><body>
+</head>
+<body>
 <canvas id="scene"></canvas>
-<div id="rotate">📱 请将手机横过来<br><small style="font-size:13px;font-weight:400">荒岛正在等你探索</small></div>
-<div id="lobby"><div class="card"><h1>🏝️ 荒岛求生 Online</h1><div class="muted">3D 卡通 · 第一人称 · 合作生存<br>横屏体验｜手机优先｜最多 4 人</div><div class="row"><button id="create">创建房间</button><button class="alt" id="showJoin">加入房间</button></div><div class="row hidden" id="joinRow"><input id="roomCode" inputmode="numeric" maxlength="6" placeholder="6 位房间号"><button id="join" class="alt">加入</button></div><div class="loadbox"><div class="loadmeta"><span id="loadTitle">正在准备 3D 岛屿</span><b id="loadPercent">3%</b></div><div class="loadtrack" role="progressbar" aria-label="游戏加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="3"><div class="loadfill" id="loadFill"></div></div><div id="loadDetail">正在连接 3D 引擎…</div></div><p id="lobbyMsg">请稍候，正在准备游戏资源…</p><div class="muted">提示：房主需要保持游戏页面开启。联机需要网络允许 WebRTC 连接。</div></div></div>
-<div id="death" class="hidden" style="position:fixed;z-index:8;inset:0;background:#071812dd;display:grid;place-items:center;text-align:center;padding:24px"><div><h1>💀 你倒下了</h1><p>岛上的野兽击败了你。</p><button id="respawn">重新 respawn</button></div></div><div id="hud"><div class="top"><div class="chip">🏝️ 荒岛 · <span id="roomLabel">单人</span><div class="bars"><span>❤️ <b id="hp">100</b><div class="bar"><i id="hpbar"></i></div></span><span>🍖 <b id="food">100</b><div class="bar"><i id="foodbar"></i></div></span><span>⚡ <b id="stamina">100</b><div class="bar"><i id="staminabar"></i></div></span></div></div><div class="chip">🪵 <b id="wood">0</b>　🪨 <b id="stone">0</b>　🍓 <b id="berry">0</b></div></div><div id="hint">探索岛屿，采集资源并小心野兽；瞄准后点击攻击</div><div class="cross">＋</div><div class="panel" id="players">在线玩家：1/4</div><div class="look" id="look"></div><div class="controls"><div class="joy" id="joy"><div class="knob" id="knob"></div></div><div class="actions"><button id="gather">🪓 采集</button><button id="attack" class="alt">⚔️ 攻击</button><button id="eat" class="alt">🍓 吃浆果</button><button id="build" class="alt">🔥 篝火</button><button id="craft" class="alt">🛠️ 斧头</button><button id="weapon" class="alt">🔄 武器</button><button id="leave" class="big" style="background:#9d5548;color:#fff">离开房间</button></div></div><div class="bottomline"><button id="jump" class="alt">跳跃</button><button id="run" class="alt">奔跑</button><button id="crouch" class="alt">下蹲</button></div></div>
+<div id="dmgFlash"></div>
+<div id="rotate">📱 请横屏游玩荒岛生存<br><small style="font-weight:400;font-size:13px">双摇杆 + 建造合成体验更佳</small></div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<div id="lobby">
+  <div class="card">
+    <h1>🏝️ 荒岛求生 · 3D 生存进化</h1>
+    <div class="muted">昼夜循环 · 休息回血 · 四维生存 · 物理碰撞 · 战斗连段 · 怪物掉落 · 多工具合成与建造</div>
+    <div class="row">
+      <button id="btnSingle">▶ 单人开局</button>
+      <button id="btnHost" class="alt">🌐 创建联机房</button>
+      <button id="btnJoinToggle" class="alt">🔗 加入房间</button>
+    </div>
+    <div class="row hidden" id="joinBox">
+      <input id="roomInput" placeholder="输入6位房间号" maxlength="6" inputmode="numeric">
+      <button id="btnJoin" class="alt">连接</button>
+    </div>
+    <div class="loadbox">
+      <div class="loadmeta"><span id="loadText">准备引擎…</span><b id="loadPct">8%</b></div>
+      <div class="loadtrack"><div class="loadfill" id="loadFill"></div></div>
+    </div>
+    <p class="muted" id="lobbyMsg">支持内置轻量 3D 渲染兜底，不依赖单一 CDN。</p>
+  </div>
+</div>
+
+<div id="death">
+  <div>
+    <h1>💀 你倒下了</h1>
+    <p class="muted">生存天数：<span id="deadDays">0</span> 天 · 击杀怪物：<span id="deadKills">0</span></p>
+    <button id="btnRespawn">重生在营地</button>
+  </div>
+</div>
+
+<div id="hud">
+  <div class="top">
+    <div class="chip">
+      <span id="modeTag">单人</span> · <span id="timeTag">☀️ 白天 08:00</span> · 天数 <b id="dayTag">1</b>
+      <div class="bars">
+        <span>❤️<b id="hpTxt">100</b><div class="bar"><i id="hpbar"></i></div></span>
+        <span>🍖<b id="foodTxt">100</b><div class="bar"><i id="foodbar"></i></div></span>
+        <span>💧<b id="waterTxt">100</b><div class="bar"><i id="waterbar"></i></div></span>
+        <span>⚡<b id="stTxt">100</b><div class="bar"><i id="stbar"></i></div></span>
+      </div>
+    </div>
+    <div class="chip" id="invSummary">🪵0 🪨0 🍓0 🥩0 🦴0 🧵0 💧0</div>
+  </div>
+  <div id="hint">靠近树木/岩石/浆果采集，或挥舞武器击杀怪物</div>
+  <div id="cross">＋</div>
+  <div id="look"></div>
+  <div class="hotbar" id="hotbar"></div>
+  <div class="controls">
+    <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
+    <div class="actions">
+      <button id="actUse">⚔️ 攻击/用</button>
+      <button id="actHeavy" class="warn">💥 重击</button>
+      <button id="actGather" class="alt">🪓 采集</button>
+      <button id="actCraft" class="alt">🛠️ 合成</button>
+      <button id="actBuild" class="alt">🧱 建造</button>
+      <button id="actRest" class="alt">🛏️ 休息</button>
+      <button id="actJump" class="alt">跳跃</button>
+      <button id="actDodge" class="alt">💨 闪避</button>
+      <button id="actDrink" class="alt">💧 喝水</button>
+    </div>
+  </div>
+</div>
+
+<div id="drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <b id="drawerTitle">🛠️ 合成与建造</b>
+    <button id="closeDrawer" class="alt" style="padding:6px 12px">关闭</button>
+  </div>
+  <div class="grid2" id="drawerGrid"></div>
+</div>
+
 <script>
 const $=id=>document.getElementById(id);
-let peer=null,host=false,room='',conn=null,connections=[];
-let game=null,scene,camera,renderer,clock,worldObjects=[],remoteMeshes={},monsters=[],monsterClock=0,lastPlayerHit=0,lastAttack=0,weaponMode="axe",move={x:0,y:0,run:false},yaw=0,pitch=0,health=100,hunger=100,wood=0,stone=0,berries=0,axe=false,fireObjects=[],lastSend=0,walking=0,stamina=100,jumpY=0,jumpV=0,crouching=false,toolRig=null,armL=null,armR=null,axeHandle=null,axeBlade=null,spearVisual=null,swing=0,landPulse=0;
-const msg=t=>{$('lobbyMsg').textContent=t};
-function setLoadProgress(n,title,detail){n=Math.max(0,Math.min(100,Math.round(n)));$('loadFill').style.width=n+'%';$('loadPercent').textContent=n+'%';$('loadTitle').textContent=title;$('loadDetail').textContent=detail;document.querySelector('.loadtrack').setAttribute('aria-valuenow',n)}
-const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+const state={
+  playing:false, mode:'单人', day:1, timeOfDay:0.33, // 0..1, 0.25=日出, 0.75=日落
+  hp:100, food:100, water:100, stamina:100,
+  pos:{x:0,y:1.7,z:6}, vel:{x:0,y:0,z:0}, yaw:0, pitch:0, grounded:true,
+  inv:{wood:4,stone:3,berry:2,meat:1,bone:0,fiber:2,water:2},
+  tools:{axe:false,pick:false,spear:false,bow:false,hammer:true,torch:true},
+  activeSlot:0,
+  slots:[
+    {id:'hand',name:'拳头',type:'weapon',dmg:14,range:3.2},
+    {id:'axe',name:'石斧',type:'tool',dmg:26,range:3.6,need:'axe'},
+    {id:'pick',name:'石镐',type:'tool',dmg:22,range:3.6,need:'pick'},
+    {id:'spear',name:'长矛',type:'weapon',dmg:38,range:4.8,need:'spear'},
+    {id:'torch',name:'火把',type:'tool',dmg:18,range:3.2,need:'torch'},
+    {id:'hammer',name:'建筑锤',type:'build',dmg:10,range:5,need:'hammer'},
+    {id:'meat',name:'烤肉',type:'food'},
+    {id:'berry',name:'浆果',type:'food'}
+  ],
+  buildType:'campfire',
+  kills:0, swing:0, swingType:'light', combo:0, lastAttack:0, dodgeCD:0, invuln:0,
+  move:{x:0,y:0}, touchLook:null, joyTouch:null,
+  peer:null, conn:null, isHost:false, remotes:{}
+};
 
-function loadScriptWithFallback(urls,check){
-  return new Promise(resolve=>{
-    if(check())return resolve(true);
-    let idx=0;
-    const tryNext=()=>{
-      if(idx>=urls.length)return resolve(false);
+const RECIPES=[
+  {key:'axe',name:'🪓 石斧',cost:{wood:2,stone:2},desc:'伐木效率翻倍，轻击 26 伤',fn:()=>state.tools.axe=true},
+  {key:'pick',name:'⛏️ 石镐',cost:{wood:2,stone:3},desc:'采矿效率翻倍，破甲 22 伤',fn:()=>state.tools.pick=true},
+  {key:'spear',name:'🗡️ 长矛',cost:{wood:3,stone:1,bone:1},desc:'长距离穿刺，轻击 38 伤',fn:()=>state.tools.spear=true},
+  {key:'cook',name:'🍖 烤肉',cost:{meat:1,wood:1},desc:'生肉烤熟，+35 饱食 +15 生命',fn:()=>{state.meatCooked=(state.meatCooked||0)+1;state.food=Math.min(100,state.food+35);state.hp=Math.min(100,state.hp+15)}},
+  {key:'water',name:'🫗 净化水',cost:{fiber:1,wood:1},desc:'补充 2 份饮用水',fn:()=>{state.inv.water+=2}},
+  {key:'bandage',name:'🩹 绷带',cost:{fiber:3},desc:'立刻恢复 +35 生命值',fn:()=>{state.hp=Math.min(100,state.hp+35)}}
+];
+
+const BUILDS=[
+  {id:'campfire',name:'🔥 篝火',cost:{wood:3,stone:2},desc:'照明、驱散寒意、休息回血'},
+  {id:'wall',name:'🧱 木墙',cost:{wood:4},desc:'阻挡怪物靠近与物理碰撞'},
+  {id:'floor',name:'🪵 木平台',cost:{wood:3},desc:'搭建高地或营地甲板'},
+  {id:'shelter',name:'⛺ 庇护所',cost:{wood:6,fiber:4},desc:'安全休息点，跳过夜晚更快'}
+];
+
+let THREE=null, scene, camera, renderer, clock, weaponGroup;
+let resources=[], monsters=[], drops=[], builds=[], particles=[];
+let useFallback25D=false, ctx2d=null;
+
+function setLoad(p,t){p=Math.max(0,Math.min(100,p));$('loadFill').style.width=p+'%';$('loadPct').textContent=p+'%';$('loadText').textContent=t}
+function hint(t){$('hint').textContent=t}
+
+function loadThree(){
+  return new Promise(res=>{
+    if(window.THREE){THREE=window.THREE;return res(true)}
+    const urls=[
+      'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
+      'https://unpkg.com/three@0.160.0/build/three.min.js'
+    ];
+    let i=0;
+    const next=()=>{
+      if(i>=urls.length)return res(false);
       const s=document.createElement('script');
-      s.src=urls[idx++];
-      s.onload=()=>resolve(check());
-      s.onerror=tryNext;
+      s.src=urls[i++];
+      s.onload=()=>{THREE=window.THREE;res(!!THREE)};
+      s.onerror=next;
       document.head.appendChild(s);
     };
-    tryNext();
+    next();
   });
 }
-const loadThree=()=>loadScriptWithFallback([
-  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
-  'https://unpkg.com/three@0.160.0/build/three.min.js'
-],()=>!!window.THREE);
-const loadPeer=()=>loadScriptWithFallback([
-  'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
-  'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
-],()=>!!window.Peer);
 
-function mat(color,rough=.9){return new THREE.MeshStandardMaterial({color,roughness:rough})}
-function addMesh(g,m,x,y,z,kind){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);if(kind)worldObjects.push({mesh:o,kind,hp:kind==='tree'?4:kind==='rock'?5:1});return o}
-function makeTree(x,z){let group=new THREE.Group();let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.2,7),mat('#956039'));trunk.position.y=1.1;group.add(trunk);for(let i=0;i<3;i++){let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.25-i*.12,1),mat(['#43a85e','#319653','#62bd69'][i]));crown.position.set((i-1)*.48,2.35+(i===1?.55:0),0);crown.scale.set(1.1,1.05,1);crown.castShadow=true;group.add(crown)}group.position.set(x,0,z);scene.add(group);worldObjects.push({mesh:group,kind:'tree',hp:4})}
-function makeRock(x,z){let o=addMesh(new THREE.DodecahedronGeometry(.75,1),mat('#899b98'),x,.48,z,'rock');o.scale.set(1.2,.8,1)}
-function makeFirstPersonArms(){
- toolRig=new THREE.Group();camera.add(toolRig);toolRig.position.set(.48,-.48,-.78);
- const skin=mat('#e6a66f'),shirt=mat('#3e8b65'),dark=mat('#61452f'),metal=mat('#aab8b7');
- armR=new THREE.Group();armR.position.set(.12,-.02,0);toolRig.add(armR);
- let sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,.48,8),shirt);sleeve.rotation.z=-.42;sleeve.position.set(-.04,-.17,.03);armR.add(sleeve);
- let hand=new THREE.Mesh(new THREE.SphereGeometry(.115,10,8),skin);hand.position.set(-.12,-.39,-.02);armR.add(hand);
- axeHandle=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.65,8),dark);axeHandle.rotation.z=-.55;axeHandle.position.set(-.2,-.24,-.18);armR.add(axeHandle);
- axeBlade=new THREE.Mesh(new THREE.BoxGeometry(.28,.22,.055),metal);axeBlade.position.set(-.39,.04,-.18);axeBlade.rotation.z=-.35;armR.add(axeBlade);
- spearVisual=new THREE.Group();let shaft=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.95,7),dark);shaft.rotation.z=-.55;shaft.position.set(-.2,-.2,-.18);spearVisual.add(shaft);let tip=new THREE.Mesh(new THREE.ConeGeometry(.11,.34,6),metal);tip.rotation.z=-.55;tip.position.set(-.48,.28,-.18);spearVisual.add(tip);armR.add(spearVisual);spearVisual.visible=false;
- armL=new THREE.Group();armL.position.set(-.3,-.1,-.02);toolRig.add(armL);
- let sleeveL=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,.42,8),shirt);sleeveL.rotation.z=.5;sleeveL.position.set(.03,-.13,.08);armL.add(sleeveL);
- let handL=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),skin);handL.position.set(.12,-.34,-.02);armL.add(handL);
+function initEngine(){
+  setLoad(30,'加载 3D 渲染器…');
+  loadThree().then(ok=>{
+    if(ok){
+      setupThree();
+    }else{
+      useFallback25D=true;
+      ctx2d=$('scene').getContext('2d');
+      resizeCanvas();
+      window.addEventListener('resize',resizeCanvas);
+      setLoad(100,'已启用内置引擎（离线兜底）');
+      $('lobbyMsg').textContent='外网 CDN 不可用，已自动切换内置引擎，可正常游玩。';
+    }
+    populateWorld();
+    renderHotbar();
+    updateHUD();
+    requestAnimationFrame(loop);
+  });
 }
-function syncWeaponVisual(){
- const showSpear=weaponMode==='spear';
- spearVisual.visible=showSpear;
- axeHandle.visible=!showSpear&&axe;
- axeBlade.visible=!showSpear&&axe;
-}
-function spawnMonster(x,z){
- const g=new THREE.Group();
- const fur=mat('#547b45'),belly=mat('#a8b879'),eye=mat('#f7e8a0'),pupil=mat('#26352a');
- const body=new THREE.Mesh(new THREE.SphereGeometry(.62,12,10),fur);body.scale.set(1,.78,1.18);body.position.y=.72;g.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.43,12,10),fur);head.position.set(0,1.18,-.48);g.add(head);
- const muzzle=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),belly);muzzle.position.set(0,1.08,-.82);g.add(muzzle);
- for(const side of [-1,1]){let e=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),eye);e.position.set(side*.18,1.3,-.82);g.add(e);let p=new THREE.Mesh(new THREE.SphereGeometry(.035,6,6),pupil);p.position.set(side*.18,1.3,-.88);g.add(p)}
- for(let i=0;i<4;i++){let leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.42,7),fur);leg.position.set(i<2?-.34:.34,.27,i%2?-.35:.35);g.add(leg)}
- g.position.set(x,0,z);scene.add(g);monsters.push({mesh:g,hp:100,speed:1.15,hitAt:0,phase:Math.random()*6});
-}
-function makeMonsters(){for(let i=0;i<5;i++){let a=Math.random()*Math.PI*2,r=15+Math.random()*22;spawnMonster(Math.cos(a)*r,Math.sin(a)*r)}}
-function attackMonster(){
- const now=Date.now();if(now-lastAttack<480)return;lastAttack=now;swing=1;
- const dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
- let target=null,best=3.6;
- for(const m of monsters){if(m.hp<=0)continue;let v=m.mesh.position.clone().sub(camera.position);let d=v.length();v.normalize();if(d<best&&v.dot(dir)>.58){best=d;target=m}}
- if(target){target.hp-=weaponMode==="axe"&&axe?55:weaponMode==="spear"?42:25;target.mesh.rotation.x=-.22;$('hint').textContent=target.hp<=0?'野兽被击败了！':'命中野兽！';if(target.hp<=0){scene.remove(target.mesh);monsters=monsters.filter(m=>m!==target);berries+=2;$('hint').textContent='击败野兽，获得 2 个浆果！'}}
- else $('hint').textContent='没有瞄准到攻击范围内的野兽';
- updateHud();
-}
-function gatherResource(){
- swing=1;
- let nearest=null,best=4.2;
- for(const obj of worldObjects){
-   const d=obj.mesh.position.distanceTo(camera.position);
-   if(d<best){best=d;nearest=obj}
- }
- if(!nearest){$('hint').textContent='附近没有可采集的树木、岩石或浆果';return}
- nearest.hp-=axe?2:1;
- if(nearest.kind==='tree')wood+=axe?2:1;
- else if(nearest.kind==='rock')stone+=axe?2:1;
- else if(nearest.kind==='berry')berries+=2;
- if(nearest.hp<=0){scene.remove(nearest.mesh);worldObjects=worldObjects.filter(o=>o!==nearest);$('hint').textContent='资源已采集完！'}
- else $('hint').textContent=`采集到 ${nearest.kind==='tree'?'木材':nearest.kind==='rock'?'石块':'浆果'}`;
- updateHud();
-}
-function respawnPlayer(){health=100;hunger=Math.max(35,hunger);stamina=100;camera.position.set(0,1.68,8);jumpY=jumpV=0;$('death').classList.add('hidden');$('hint').textContent='你重新回到了海滩';game=true;updateHud()}
 
-async function init3D(){
- setLoadProgress(22,'正在加载 3D 引擎','检查 Three.js…');
- if(!await loadThree())throw new Error('Three.js CDN 加载失败');
- setLoadProgress(38,'正在创建 3D 世界','建立海岛、天空和光照…');await nextFrame();
- scene=new THREE.Scene();scene.background=new THREE.Color('#82d7e5');scene.fog=new THREE.Fog('#82d7e5',34,105);
- camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,180);camera.position.set(0,1.7,5);scene.add(camera);makeFirstPersonArms();
- renderer=new THREE.WebGLRenderer({canvas:$('scene'),antialias:false,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- if('outputColorSpace' in renderer && THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
- let hemi=new THREE.HemisphereLight('#d9f8ff','#55754a',2.0);scene.add(hemi);
- let sun=new THREE.DirectionalLight('#fff0c9',2.2);sun.position.set(-18,30,14);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
- let sea=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat('#269eb5'));sea.rotation.x=-Math.PI/2;sea.position.y=-.18;scene.add(sea);
- let island=new THREE.Mesh(new THREE.CylinderGeometry(48,52,1.5,64),mat('#d8c17e'));island.position.y=-.1;scene.add(island);
- let grass=new THREE.Mesh(new THREE.CylinderGeometry(39,43,1.3,64),mat('#78b85d'));grass.position.y=.12;scene.add(grass);
- let inner=new THREE.Mesh(new THREE.CylinderGeometry(25,28,.7,48),mat('#559b55'));inner.position.y=.8;scene.add(inner);
- for(let i=0;i<115;i++){let a=Math.random()*Math.PI*2,r=7+Math.random()*32,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<39)makeTree(x,z);if(i%20===19){setLoadProgress(42+i/115*20,'正在生成海岛植被',`树木 ${i+1}/115`);await nextFrame()}}
- for(let i=0;i<55;i++){let a=Math.random()*Math.PI*2,r=5+Math.random()*34;makeRock(Math.cos(a)*r,Math.sin(a)*r);if(i%15===14){setLoadProgress(64+i/55*12,'正在布置岛屿资源',`岩石 ${i+1}/55`);await nextFrame()}}
- for(let i=0;i<35;i++){let a=Math.random()*Math.PI*2,r=5+Math.random()*32;let b=addMesh(new THREE.IcosahedronGeometry(.34,1),mat('#df5572'),Math.cos(a)*r,.35,Math.sin(a)*r,'berry');b.scale.set(1,.7,1);if(i%10===9){setLoadProgress(77+i/35*9,'正在放置可采集资源',`浆果 ${i+1}/35`);await nextFrame()}}
- for(let i=0;i<9;i++){let a=i/9*Math.PI*2,x=Math.cos(a)*39,z=Math.sin(a)*39;let p=addMesh(new THREE.CylinderGeometry(.12,.2,3,6),mat('#9c7143'),x,1.5,z);p.rotation.z=.18;for(let j=0;j<5;j++){let leaf=addMesh(new THREE.ConeGeometry(.18,2.6,5),mat('#4a9f56'),x+Math.cos(j*1.25)*1.05,3.1,z+Math.sin(j*1.25)*1.05);leaf.rotation.z=Math.cos(j*1.25)*.9;leaf.rotation.x=Math.sin(j*1.25)*.9}}
- setLoadProgress(91,'正在生成野兽和控制系统','即将进入游戏…');await nextFrame();
- makeMonsters();syncWeaponVisual();clock=new THREE.Clock();window.addEventListener('resize',resize);resize();animate();
- setLoadProgress(100,'游戏准备完成','可以创建房间或加入房间了');msg('准备就绪，点击创建房间或加入房间开始。');
+function resizeCanvas(){
+  const c=$('scene');
+  c.width=innerWidth*Math.min(devicePixelRatio||1,1.5);
+  c.height=innerHeight*Math.min(devicePixelRatio||1,1.5);
+  if(renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 }
-function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);$('rotate').style.display=innerHeight>innerWidth?'block':'none'}
-function animate(){
- requestAnimationFrame(animate);if(!renderer)return;
- let dt=Math.min(clock.getDelta(),.04),now=performance.now();
- if(game){
-  const moving=Math.hypot(move.x,move.y)>.08;
-  const sprinting=!!move.run&&moving&&stamina>0&&!crouching;
-  const speed=crouching?2.2:(sprinting?8:5);
-  if(sprinting)stamina=Math.max(0,stamina-dt*23);else stamina=Math.min(100,stamina+dt*(crouching?10:16));
-  let forward=move.y,side=move.x;
-  let dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;
-  let dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed*dt;
-  camera.position.x+=dx;camera.position.z+=dz;
-  let d=Math.hypot(camera.position.x,camera.position.z);if(d>42){camera.position.x*=42/d;camera.position.z*=42/d}
-  if(jumpV!==0||jumpY>0){jumpV-=18*dt;jumpY+=jumpV*dt;if(jumpY<=0){jumpY=0;jumpV=0;landPulse=.12}}
-  landPulse=Math.max(0,landPulse-dt);
-  const bob=moving?Math.sin(now*(sprinting?.018:.012))*(sprinting?.055:.028):0;
-  const targetY=(crouching?1.05:1.68)+jumpY+bob-landPulse*.35;
-  camera.position.y+=(targetY-camera.position.y)*Math.min(1,dt*18);
-  camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
-  if(toolRig){toolRig.position.y=-.48+(moving?Math.sin(now*.012)*.018:0);toolRig.rotation.x=(moving?Math.sin(now*.012)*.025:0)+(swing>0?-Math.sin((1-swing)*Math.PI)*1.25:0);toolRig.rotation.z=swing>0?Math.sin((1-swing)*Math.PI)*.55:0;armL.rotation.x=moving?Math.sin(now*.012+.8)*.035:0}
-  if(swing>0)swing=Math.max(0,swing-dt*2.8);
-  monsterClock+=dt;
-  for(const m of monsters){
-   const dx=camera.position.x-m.mesh.position.x,dz=camera.position.z-m.mesh.position.z,dist=Math.hypot(dx,dz);
-   if(dist>1.65&&dist<25){m.mesh.position.x+=(dx/dist)*m.speed*dt;m.mesh.position.z+=(dz/dist)*m.speed*dt;m.mesh.rotation.y=Math.atan2(-dx,-dz)}
-   m.phase+=dt*7;m.mesh.position.y=Math.abs(Math.sin(m.phase))*.045;
-   if(dist<1.75&&Date.now()-m.hitAt>1450){m.hitAt=Date.now();health=Math.max(0,health-(crouching?5:9));$('hint').textContent='野兽攻击了你！';if(health<=0){game=false;$('death').classList.remove('hidden')}}
+
+function setupThree(){
+  setLoad(65,'构建海岛地形与光照…');
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color('#78d0e0');
+  scene.fog=new THREE.FogExp2('#78d0e0',0.016);
+  camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,160);
+  camera.position.set(0,state.pos.y,state.pos.z);
+  scene.add(camera);
+
+  renderer=new THREE.WebGLRenderer({canvas:$('scene'),antialias:false,powerPreference:'low-power'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.shadowMap.enabled=true;
+
+  const hemi=new THREE.HemisphereLight('#e6fbff','#4a6b44',1.5);
+  hemi.name='hemi'; scene.add(hemi);
+  const sun=new THREE.DirectionalLight('#fff2cc',2.0);
+  sun.position.set(20,35,15); sun.castShadow=true; sun.name='sun';
+  scene.add(sun);
+
+  const island=new THREE.Mesh(new THREE.CylinderGeometry(44,48,2,48),new THREE.MeshStandardMaterial({color:'#66a852',roughness:0.9}));
+  island.position.y=-1; island.receiveShadow=true; scene.add(island);
+  const sand=new THREE.Mesh(new THREE.RingGeometry(36,46,48),new THREE.MeshStandardMaterial({color:'#dfc888',roughness:0.95}));
+  sand.rotation.x=-Math.PI/2; sand.position.y=0.03; scene.add(sand);
+
+  weaponGroup=new THREE.Group();
+  weaponGroup.position.set(0.42,-0.38,-0.75);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.14,0.55),new THREE.MeshStandardMaterial({color:'#e5a673'}));
+  const blade=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.28,0.24),new THREE.MeshStandardMaterial({color:'#cfd8dc',metalness:0.5,roughness:0.3}));
+  blade.position.set(0,0.08,-0.32);
+  weaponGroup.add(arm,blade);
+  camera.add(weaponGroup);
+
+  clock=new THREE.Clock();
+  window.addEventListener('resize',resizeCanvas);
+  setLoad(100,'3D 世界准备完成');
+}
+
+function populateWorld(){
+  resources=[]; monsters=[]; drops=[]; builds=[];
+  const kinds=['tree','rock','berry'];
+  for(let i=0;i<42;i++){
+    const a=Math.random()*Math.PI*2, r=6+Math.random()*28;
+    const x=Math.cos(a)*r, z=Math.sin(a)*r;
+    const kind=kinds[i%3];
+    const obj={id:i,kind,x,z,hp:kind==='tree'?3:kind==='rock'?4:1,radius:kind==='tree'?1.1:0.9,mesh:null};
+    if(THREE){
+      const g=new THREE.Group();
+      if(kind==='tree'){
+        const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.32,2.4,6),new THREE.MeshStandardMaterial({color:'#7d5030'}));
+        trunk.position.y=1.2;
+        const crown=new THREE.Mesh(new THREE.ConeGeometry(1.4,2.8,7),new THREE.MeshStandardMaterial({color:'#3b944c'}));
+        crown.position.y=3.1;
+        g.add(trunk,crown);
+      }else if(kind==='rock'){
+        const m=new THREE.Mesh(new THREE.DodecahedronGeometry(0.95,0),new THREE.MeshStandardMaterial({color:'#8b989e'}));
+        m.position.y=0.6; g.add(m);
+      }else{
+        const m=new THREE.Mesh(new THREE.SphereGeometry(0.45,8,8),new THREE.MeshStandardMaterial({color:'#e04f70'}));
+        m.position.y=0.45; g.add(m);
+      }
+      g.position.set(x,0,z); scene.add(g); obj.mesh=g;
+    }
+    resources.push(obj);
   }
-  if(monsters.length<5&&monsterClock>24){monsterClock=0;let a=Math.random()*Math.PI*2;spawnMonster(Math.cos(a)*30,Math.sin(a)*30)}
-  if(Date.now()-lastSend>100){sendPosition();lastSend=Date.now()}
-  walking+=dt;hunger=Math.max(0,hunger-dt*.12);if(hunger<=0)health=Math.max(0,health-dt*.2);updateHud();
- }
- renderer.render(scene,camera);
+  for(let i=0;i<7;i++) spawnMonster(i%2===0?'beast':'stalker');
 }
-function begin(code,isHost,c){room=code;host=isHost;conn=c;game=true;$('lobby').style.display='none';$('hud').style.display='block';$('roomLabel').textContent=code||'单人';camera.position.set(0,1.7,8);yaw=0;pitch=0;msg('');updateHud();if(host)broadcast({type:'joined',id:'房主'})}
-function updateHud(){$('hp').textContent=Math.ceil(health);$('food').textContent=Math.ceil(hunger);$('wood').textContent=wood;$('stone').textContent=stone;$('berry').textCon
+
+function spawnMonster(type){
+  const a=Math.random()*Math.PI*2, r=14+Math.random()*20;
+  const m={type,x:Math.cos(a)*r,z:Math.sin(a)*r,vx:0,vz:0,hp:type==='stalker'?85:60,dmg:type==='stalker'?16:10,cd:0,mesh:null};
+  if(THREE){
+    const g=new THREE.Group();
+    const body=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.9,1.5),new THREE.MeshStandardMaterial({color:type==='stalker'?'#6e3b8c':'#5e7d43'}));
+    body.position.y=0.65;
+    const eye=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.16,0.1),new THREE.MeshBasicMaterial({color:'#ffeb70'}));
+    eye.position.set(0,0.8,0.76);
+    g.add(body,eye); g.position.set(m.x,0,m.z); scene.add(g); m.mesh=g;
+  }
+  monsters.push(m);
+}
+
+function spawnDrop(x,z,kind,count){
+  const d={kind,count,x,y:1.4,z,vy:4.5,mesh:null};
+  if(THREE){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.35,0.35),new THREE.MeshStandardMaterial({color:'#ffd166'}));
+    m.position.set(x,d.y,z); scene.add(m); d.mesh=m;
+  }
+  drops.push(d);
+}
+
+function performAttack(heavy){
+  const now=performance.now();
+  const cd=heavy?780:340;
+  if(now-state.lastAttack<cd)return;
+  if(heavy && state.stamina<22){hint('体力不足，无法重击');return}
+  state.lastAttack=now;
+  state.swing=1; state.swingType=heavy?'heavy':'light';
+  state.combo=(state.combo+1)%3;
+  if(heavy) state.stamina=Math.max(0,state.stamina-22);
+
+  const slot=state.slots[state.activeSlot];
+  const baseDmg=slot.dmg||14;
+  const dmg=heavy?Math.round(baseDmg*1.85):baseDmg+(state.combo===2?6:0);
+  const range=slot.range+ (heavy?1.1:0);
+
+  const fx=Math.sin(state.yaw), fz=Math.cos(state.yaw);
+  let hitCount=0;
+  for(let i=monsters.length-1;i>=0;i--){
+    const m=monsters[i];
+    const dx=m.x-state.pos.x, dz=m.z-state.pos.z, dist=Math.hypot(dx,dz);
+    if(dist<=range){
+      const dot=(dx/Math.max(0.01,dist))*fx+(dz/Math.max(0.01,dist))*fz;
+      if(dot>0.25 || dist<1.6){
+        m.hp-=dmg;
+        // 物理击退
+        m.vx+=(dx/Math.max(0.01,dist))*(heavy?12:5.5);
+        m.vz+=(dz/Math.max(0.01,dist))*(heavy?12:5.5);
+        hitCount++;
+        if(m.hp<=0){
+          if(m.mesh)scene.remove(m.mesh);
+          monsters.splice(i,1);
+          state.kills++;
+          spawnDrop(m.x,m.z,'meat',2);
+          spawnDrop(m.x+0.4,m.z,'bone',1);
+          setTimeout(()=>spawnMonster(Math.random()>0.5?'beast':'stalker'),4500);
+        }
+      }
+    }
+  }
+  hint(hitCount?`${heavy?'重击':'连段'}命中 ${hitCount} 只怪物 (-${dmg})`:`${slot.name}挥空`);
+}
+
+function gatherNearest(){
+  const slot=state.slots[state.activeSlot];
+  let best=null, bestD=4.2;
+  for(const r of resources){
+    const d=Math.hypot(r.x-state.pos.x,r.z-state.pos.z);
+    if(d<bestD){bestD=d;best=r}
+  }
+  if(!best){hint('附近没有可采集资源');return}
+  state.swing=1; state.swingType='light';
+  const mult=(best.kind==='tree'&&state.tools.axe)||(best.kind==='rock'&&state.tools.pick)?2:1;
+  best.hp-=mult;
+  if(best.kind==='tree'){state.inv.wood+=mult;hint(`砍伐 +${mult} 木材`)}
+  else if(best.kind==='rock'){state.inv.stone+=mult;hint(`开采 +${mult} 石块`)}
+  else{state.inv.berry+=2;hint('采摘 +2 浆果')}
+  if(best.hp<=0){
+    if(best.mesh)scene.remove(best.mesh);
+    resources=resources.filter(x=>x!==best);
+  }
+  updateHUD();
+}
+
+function placeBuild(type){
+  const cfg=BUILDS.find(b=>b.id===type)||BUILDS[0];
+  for(const k in cfg.cost) if((state.inv[k]||0)<cfg.cost[k]){hint(`材料不足：需要 ${cfg.name}`);return}
+  for(const k in cfg.cost) state.inv[k]-=cfg.cost[k];
+  const x=state.pos.x+Math.sin(state.yaw)*3.2;
+  const z=state.pos.z+Math.cos(state.yaw)*3.2;
+  const b={type,x,z,mesh:null};
+  if(THREE){
+    const color=type==='campfire'?'#ff7b29':type==='shelter'?'#c99a5b':'#8c6239';
+    const geo=type==='floor'?new THREE.BoxGeometry(3.2,0.3,3.2):new THREE.BoxGeometry(2.6,type==='campfire'?1.0:2.2,type==='campfire'?1.0:0.6);
+    const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color}));
+    m.position.set(x,type==='floor'?0.2:1.1,z);
+    if(type==='wall')m.rotation.y=state.yaw;
+    scene.add(m); b.mesh=m;
+  }
+  builds.push(b);
+  hint(`已建造 ${cfg.name}`);
+  updateHUD();
+}
+
+function restAtCamp(){
+  const nearCamp=builds.some(b=>(b.type==='campfire'||b.type==='shelter')&&Math.hypot(b.x-state.pos.x,b.z-state.pos.z)<7);
+  if(!nearCamp){hint('需要在篝火或庇护所附近休息');return}
+  state.day++;
+  state.timeOfDay=0.3;
+  state.hp=Math.min(100,state.hp+45);
+  state.stamina=100;
+  hint(`休息完毕！迎来了第 ${state.day} 天`);
+  updateHUD();
+}
+
+function openDrawer(mode){
+  const d=$('drawer'), g=$('drawerGrid');
+  d.style.display='block'; g.innerHTML='';
+  if(mode==='craft'){
+    $('drawerTitle').textContent='🛠️ 工具与生存合成';
+    RECIPES.forEach(r=>{
+      const owned=state.tools[r.key];
+      const costTxt=Object.entries(r.cost).map(([k,v])=>`${k}:${v}`).join(' ');
+      const el=document.createElement('div'); el.className='recipe';
+      el.innerHTML=`<b>${r.name}</b><div class="muted">${r.desc}</div><div class="muted">消耗：${costTxt}</div>`;
+      const btn=document.createElement('button');
+      btn.textContent=owned?'已拥有':'合成';
+      btn.disabled=!!owned;
+      btn.onclick=()=>{
+        for(const[k,v]of Object.entries(r.cost))if((state.inv[k]||0)<v){hint('材料不足');return}
+        for(const[k,v]of Object.entries(r.cost))state.inv[k]-=v;
+        r.fn(); renderHotbar(); updateHUD(); openDrawer('craft');
+      };
+      el.appendChild(btn); g.appendChild(el);
+    });
+  }else{
+    $('drawerTitle').textContent='🧱 营地建造';
+    BUILDS.forEach(b=>{
+      const costTxt=Object.entries(b.cost).map(([k,v])=>`${k}:${v}`).join(' ');
+      co
