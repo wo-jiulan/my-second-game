@@ -37,7 +37,8 @@ function spawnMonster(x,z){
  const g=new THREE.Group();
  const fur=mat('#547b45'),belly=mat('#a8b879'),eye=mat('#f7e8a0'),pupil=mat('#26352a');
  const body=new THREE.Mesh(new THREE.SphereGeometry(.62,12,10),fur);body.scale.set(1,.78,1.18);body.position.y=.72;g.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.43,12,10),fur);head.position.set(0,1.18,-.48);g.add(head);
+ const head=new THREE.Mesh(new
+ THREE.SphereGeometry(.43,12,10),fur);head.position.set(0,1.18,-.48);g.add(head);
  const muzzle=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),belly);muzzle.position.set(0,1.08,-.82);g.add(muzzle);
  for(const side of [-1,1]){let e=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),eye);e.position.set(side*.18,1.3,-.82);g.add(e);let p=new THREE.Mesh(new THREE.SphereGeometry(.035,6,6),pupil);p.position.set(side*.18,1.3,-.88);g.add(p)}
  for(let i=0;i<4;i++){let leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.42,7),fur);leg.position.set(i<2?-.34:.34,.27,i%2?-.35:.35);g.add(leg)}
