@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#6ec5d6">
+<meta name="screen-orientation" content="landscape">
 <title>荒岛求生 · 3D 生存进化</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#6ec5d6;color:#fff;font-family:system-ui,"Microsoft Yahei",sans-serif;touch-action:none}
@@ -12,7 +13,7 @@
 .card{width:min(520px,100%);padding:20px;border:1px solid #ffffff33;border-radius:20px;background:#112c29f0;box-shadow:0 20px 60px #0009}
 .card h1{margin:0 0 6px;color:#d8ff9c;font-size:24px}.muted{color:#bfd8cf;font-size:12px;line-height:1.5}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}
-button,input,select{border:0;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700}
+button,input{border:0;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700}
 button{background:linear-gradient(#d8ff9c,#78c953);color:#142b14;box-shadow:0 3px 0 #3f732c;cursor:pointer}
 button.alt{background:linear-gradient(#4c736b,#2c4b45);color:#fff;box-shadow:0 3px 0 #182e29}
 button.warn{background:linear-gradient(#f09a58,#b8562b);color:#fff;box-shadow:0 3px 0 #6e2f14}
@@ -43,7 +44,7 @@ input{background:#091e1b;color:#fff;border:1px solid #6b9682}
 .recipe{background:#183a35;border:1px solid #ffffff22;border-radius:12px;padding:9px;font-size:12px}
 .recipe button{width:100%;margin-top:6px;padding:6px;font-size:12px}
 #death{position:fixed;z-index:25;inset:0;background:#081412e6;display:none;place-items:center;text-align:center;padding:24px}
-#rotate{display:none;position:fixed;z-index:30;inset:0;background:#0d2522;place-items:center;text-align:center;font-size:19px;font-weight:800}
+#rotate{display:none;position:fixed;z-index:30;inset:0;background:#0d2522e8;place-items:center;text-align:center;font-size:18px;font-weight:800;padding:20px}
 @media (orientation:portrait){#rotate{display:grid}}
 .hidden{display:none!important}
 </style>
@@ -51,20 +52,20 @@ input{background:#091e1b;color:#fff;border:1px solid #6b9682}
 <body>
 <canvas id="scene"></canvas>
 <div id="dmgFlash"></div>
-<div id="rotate">📱 请横屏游玩荒岛生存<br><small style="font-weight:400;font-size:13px">双摇杆 + 建造合成体验更佳</small></div>
+<div id="rotate"><div>📱 建议横屏游玩荒岛生存<br><small style="font-weight:400;font-size:13px">双摇杆 + 建造合成体验更佳</small><br><button id="btnPortraitOk" class="alt" style="margin-top:14px">继续竖屏试玩</button></div></div>
 
 <div id="lobby">
   <div class="card">
     <h1>🏝️ 荒岛求生 · 3D 生存进化</h1>
     <div class="muted">昼夜循环 · 休息回血 · 四维生存 · 物理碰撞 · 战斗连段 · 怪物掉落 · 多工具合成与建造</div>
     <div class="row">
-      <button id="btnSingle">▶ 单人开局</button>
-      <button id="btnHost" class="alt">🌐 创建联机房</button>
-      <button id="btnJoinToggle" class="alt">🔗 加入房间</button>
+      <button id="btnSingle" type="button">▶ 单人开局</button>
+      <button id="btnHost" type="button" class="alt">🌐 创建联机房</button>
+      <button id="btnJoinToggle" type="button" class="alt">🔗 加入房间</button>
     </div>
     <div class="row hidden" id="joinBox">
       <input id="roomInput" placeholder="输入6位房间号" maxlength="6" inputmode="numeric">
-      <button id="btnJoin" class="alt">连接</button>
+      <button id="btnJoin" type="button" class="alt">连接</button>
     </div>
     <div class="loadbox">
       <div class="loadmeta"><span id="loadText">准备引擎…</span><b id="loadPct">8%</b></div>
@@ -78,7 +79,7 @@ input{background:#091e1b;color:#fff;border:1px solid #6b9682}
   <div>
     <h1>💀 你倒下了</h1>
     <p class="muted">生存天数：<span id="deadDays">0</span> 天 · 击杀怪物：<span id="deadKills">0</span></p>
-    <button id="btnRespawn">重生在营地</button>
+    <button id="btnRespawn" type="button">重生在营地</button>
   </div>
 </div>
 
@@ -102,15 +103,15 @@ input{background:#091e1b;color:#fff;border:1px solid #6b9682}
   <div class="controls">
     <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
     <div class="actions">
-      <button id="actUse">⚔️ 攻击/用</button>
-      <button id="actHeavy" class="warn">💥 重击</button>
-      <button id="actGather" class="alt">🪓 采集</button>
-      <button id="actCraft" class="alt">🛠️ 合成</button>
-      <button id="actBuild" class="alt">🧱 建造</button>
-      <button id="actRest" class="alt">🛏️ 休息</button>
-      <button id="actJump" class="alt">跳跃</button>
-      <button id="actDodge" class="alt">💨 闪避</button>
-      <button id="actDrink" class="alt">💧 喝水</button>
+      <button id="actUse" type="button">⚔️ 攻击/用</button>
+      <button id="actHeavy" type="button" class="warn">💥 重击</button>
+      <button id="actGather" type="button" class="alt">🪓 采集</button>
+      <button id="actCraft" type="button" class="alt">🛠️ 合成</button>
+      <button id="actBuild" type="button" class="alt">🧱 建造</button>
+      <button id="actRest" type="button" class="alt">🛏️ 休息</button>
+      <button id="actJump" type="button" class="alt">跳跃</button>
+      <button id="actDodge" type="button" class="alt">💨 闪避</button>
+      <button id="actDrink" type="button" class="alt">💧 喝水</button>
     </div>
   </div>
 </div>
@@ -118,15 +119,23 @@ input{background:#091e1b;color:#fff;border:1px solid #6b9682}
 <div id="drawer">
   <div style="display:flex;justify-content:space-between;align-items:center">
     <b id="drawerTitle">🛠️ 合成与建造</b>
-    <button id="closeDrawer" class="alt" style="padding:6px 12px">关闭</button>
+    <button id="closeDrawer" type="button" class="alt" style="padding:6px 12px">关闭</button>
   </div>
   <div class="grid2" id="drawerGrid"></div>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
+function showErr(tag,err){
+  const m=(err&&(err.message||err.reason||err))||'未知错误';
+  if($('lobbyMsg'))$('lobbyMsg').textContent=`${tag}：${m}`;
+  if($('loadText'))$('loadText').textContent='已切换安全模式';
+}
+window.addEventListener('error',e=>showErr('脚本错误',e.message+' @'+(e.lineno||0)));
+window.addEventListener('unhandledrejection',e=>showErr('异步错误',e.reason));
+
 const state={
-  playing:false, mode:'单人', day:1, timeOfDay:0.33, // 0..1, 0.25=日出, 0.75=日落
+  playing:false, mode:'单人', day:1, timeOfDay:0.33,
   hp:100, food:100, water:100, stamina:100,
   pos:{x:0,y:1.7,z:6}, vel:{x:0,y:0,z:0}, yaw:0, pitch:0, grounded:true,
   inv:{wood:4,stone:3,berry:2,meat:1,bone:0,fiber:2,water:2},
@@ -142,10 +151,8 @@ const state={
     {id:'meat',name:'烤肉',type:'food'},
     {id:'berry',name:'浆果',type:'food'}
   ],
-  buildType:'campfire',
-  kills:0, swing:0, swingType:'light', combo:0, lastAttack:0, dodgeCD:0, invuln:0,
-  move:{x:0,y:0}, touchLook:null, joyTouch:null,
-  peer:null, conn:null, isHost:false, remotes:{}
+  meatCooked:0, kills:0, swing:0, swingType:'light', combo:0, lastAttack:0, dodgeCD:0, invuln:0,
+  move:{x:0,y:0}, touchLook:null, joyTouch:null
 };
 
 const RECIPES=[
@@ -164,26 +171,34 @@ const BUILDS=[
   {id:'shelter',name:'⛺ 庇护所',cost:{wood:6,fiber:4},desc:'安全休息点，跳过夜晚更快'}
 ];
 
-let THREE=null, scene, camera, renderer, clock, weaponGroup;
-let resources=[], monsters=[], drops=[], builds=[], particles=[];
-let useFallback25D=false, ctx2d=null;
+let THREE=null, scene, camera, renderer, weaponGroup;
+let resources=[], monsters=[], drops=[], builds=[];
+let useFallback25D=false, ctx2d=null, worldReady=false;
 
-function setLoad(p,t){p=Math.max(0,Math.min(100,p));$('loadFill').style.width=p+'%';$('loadPct').textContent=p+'%';$('loadText').textContent=t}
-function hint(t){$('hint').textContent=t}
+function setLoad(p,t){
+  p=Math.max(0,Math.min(100,p));
+  if($('loadFill'))$('loadFill').style.width=p+'%';
+  if($('loadPct'))$('loadPct').textContent=p+'%';
+  if($('loadText'))$('loadText').textContent=t;
+}
+function hint(t){if($('hint'))$('hint').textContent=t}
 
-function loadThree(){
-  return new Promise(res=>{
-    if(window.THREE){THREE=window.THREE;return res(true)}
+function loadThreeWithTimeout(ms=4000){
+  return new Promise(resolve=>{
+    if(window.THREE){THREE=window.THREE;return resolve(true)}
+    let done=false;
+    const finish=ok=>{if(done)return;done=true;clearTimeout(timer);resolve(ok)};
+    const timer=setTimeout(()=>finish(false),ms);
     const urls=[
       'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
       'https://unpkg.com/three@0.160.0/build/three.min.js'
     ];
     let i=0;
     const next=()=>{
-      if(i>=urls.length)return res(false);
+      if(done||i>=urls.length)return finish(false);
       const s=document.createElement('script');
-      s.src=urls[i++];
-      s.onload=()=>{THREE=window.THREE;res(!!THREE)};
+      s.src=urls[i++]; s.async=true;
+      s.onload=()=>{THREE=window.THREE||null;finish(!!THREE)};
       s.onerror=next;
       document.head.appendChild(s);
     };
@@ -191,31 +206,12 @@ function loadThree(){
   });
 }
 
-function initEngine(){
-  setLoad(30,'加载 3D 渲染器…');
-  loadThree().then(ok=>{
-    if(ok){
-      setupThree();
-    }else{
-      useFallback25D=true;
-      ctx2d=$('scene').getContext('2d');
-      resizeCanvas();
-      window.addEventListener('resize',resizeCanvas);
-      setLoad(100,'已启用内置引擎（离线兜底）');
-      $('lobbyMsg').textContent='外网 CDN 不可用，已自动切换内置引擎，可正常游玩。';
-    }
-    populateWorld();
-    renderHotbar();
-    updateHUD();
-    requestAnimationFrame(loop);
-  });
-}
-
 function resizeCanvas(){
-  const c=$('scene');
-  c.width=innerWidth*Math.min(devicePixelRatio||1,1.5);
-  c.height=innerHeight*Math.min(devicePixelRatio||1,1.5);
-  if(renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+  const c=$('scene'); if(!c)return;
+  const dpr=Math.min(devicePixelRatio||1,1.5);
+  c.width=Math.max(1,Math.floor(innerWidth*dpr));
+  c.height=Math.max(1,Math.floor(innerHeight*dpr));
+  if(renderer&&camera){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 }
 
 function setupThree(){
@@ -230,48 +226,40 @@ function setupThree(){
   renderer=new THREE.WebGLRenderer({canvas:$('scene'),antialias:false,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
   renderer.setSize(innerWidth,innerHeight);
-  renderer.shadowMap.enabled=true;
 
   const hemi=new THREE.HemisphereLight('#e6fbff','#4a6b44',1.5);
   hemi.name='hemi'; scene.add(hemi);
   const sun=new THREE.DirectionalLight('#fff2cc',2.0);
-  sun.position.set(20,35,15); sun.castShadow=true; sun.name='sun';
-  scene.add(sun);
+  sun.position.set(20,35,15); sun.name='sun'; scene.add(sun);
 
-  const island=new THREE.Mesh(new THREE.CylinderGeometry(44,48,2,48),new THREE.MeshStandardMaterial({color:'#66a852',roughness:0.9}));
-  island.position.y=-1; island.receiveShadow=true; scene.add(island);
-  const sand=new THREE.Mesh(new THREE.RingGeometry(36,46,48),new THREE.MeshStandardMaterial({color:'#dfc888',roughness:0.95}));
+  const island=new THREE.Mesh(new THREE.CylinderGeometry(44,48,2,40),new THREE.MeshStandardMaterial({color:'#66a852',roughness:0.9}));
+  island.position.y=-1; scene.add(island);
+  const sand=new THREE.Mesh(new THREE.RingGeometry(36,46,40),new THREE.MeshStandardMaterial({color:'#dfc888',roughness:0.95}));
   sand.rotation.x=-Math.PI/2; sand.position.y=0.03; scene.add(sand);
 
   weaponGroup=new THREE.Group();
   weaponGroup.position.set(0.42,-0.38,-0.75);
   const arm=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.14,0.55),new THREE.MeshStandardMaterial({color:'#e5a673'}));
-  const blade=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.28,0.24),new THREE.MeshStandardMaterial({color:'#cfd8dc',metalness:0.5,roughness:0.3}));
+  const blade=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.28,0.24),new THREE.MeshStandardMaterial({color:'#cfd8dc',metalness:0.4,roughness:0.4}));
   blade.position.set(0,0.08,-0.32);
   weaponGroup.add(arm,blade);
   camera.add(weaponGroup);
-
-  clock=new THREE.Clock();
-  window.addEventListener('resize',resizeCanvas);
-  setLoad(100,'3D 世界准备完成');
 }
 
 function populateWorld(){
   resources=[]; monsters=[]; drops=[]; builds=[];
   const kinds=['tree','rock','berry'];
-  for(let i=0;i<42;i++){
+  for(let i=0;i<36;i++){
     const a=Math.random()*Math.PI*2, r=6+Math.random()*28;
-    const x=Math.cos(a)*r, z=Math.sin(a)*r;
-    const kind=kinds[i%3];
-    const obj={id:i,kind,x,z,hp:kind==='tree'?3:kind==='rock'?4:1,radius:kind==='tree'?1.1:0.9,mesh:null};
-    if(THREE){
+    const x=Math.cos(a)*r, z=Math.sin(a)*r, kind=kinds[i%3];
+    const obj={id:i,kind,x,z,hp:kind==='tree'?3:kind==='rock'?4:1,mesh:null};
+    if(THREE&&scene){
       const g=new THREE.Group();
       if(kind==='tree'){
         const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.32,2.4,6),new THREE.MeshStandardMaterial({color:'#7d5030'}));
         trunk.position.y=1.2;
         const crown=new THREE.Mesh(new THREE.ConeGeometry(1.4,2.8,7),new THREE.MeshStandardMaterial({color:'#3b944c'}));
-        crown.position.y=3.1;
-        g.add(trunk,crown);
+        crown.position.y=3.1; g.add(trunk,crown);
       }else if(kind==='rock'){
         const m=new THREE.Mesh(new THREE.DodecahedronGeometry(0.95,0),new THREE.MeshStandardMaterial({color:'#8b989e'}));
         m.position.y=0.6; g.add(m);
@@ -289,20 +277,17 @@ function populateWorld(){
 function spawnMonster(type){
   const a=Math.random()*Math.PI*2, r=14+Math.random()*20;
   const m={type,x:Math.cos(a)*r,z:Math.sin(a)*r,vx:0,vz:0,hp:type==='stalker'?85:60,dmg:type==='stalker'?16:10,cd:0,mesh:null};
-  if(THREE){
+  if(THREE&&scene){
     const g=new THREE.Group();
     const body=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.9,1.5),new THREE.MeshStandardMaterial({color:type==='stalker'?'#6e3b8c':'#5e7d43'}));
-    body.position.y=0.65;
-    const eye=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.16,0.1),new THREE.MeshBasicMaterial({color:'#ffeb70'}));
-    eye.position.set(0,0.8,0.76);
-    g.add(body,eye); g.position.set(m.x,0,m.z); scene.add(g); m.mesh=g;
+    body.position.y=0.65; g.add(body); g.position.set(m.x,0,m.z); scene.add(g); m.mesh=g;
   }
   monsters.push(m);
 }
 
 function spawnDrop(x,z,kind,count){
   const d={kind,count,x,y:1.4,z,vy:4.5,mesh:null};
-  if(THREE){
+  if(THREE&&scene){
     const m=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.35,0.35),new THREE.MeshStandardMaterial({color:'#ffd166'}));
     m.position.set(x,d.y,z); scene.add(m); d.mesh=m;
   }
@@ -311,38 +296,26 @@ function spawnDrop(x,z,kind,count){
 
 function performAttack(heavy){
   const now=performance.now();
-  const cd=heavy?780:340;
-  if(now-state.lastAttack<cd)return;
-  if(heavy && state.stamina<22){hint('体力不足，无法重击');return}
-  state.lastAttack=now;
-  state.swing=1; state.swingType=heavy?'heavy':'light';
+  if(now-state.lastAttack<(heavy?780:340))return;
+  if(heavy&&state.stamina<22){hint('体力不足，无法重击');return}
+  state.lastAttack=now; state.swing=1; state.swingType=heavy?'heavy':'light';
   state.combo=(state.combo+1)%3;
-  if(heavy) state.stamina=Math.max(0,state.stamina-22);
-
-  const slot=state.slots[state.activeSlot];
-  const baseDmg=slot.dmg||14;
-  const dmg=heavy?Math.round(baseDmg*1.85):baseDmg+(state.combo===2?6:0);
-  const range=slot.range+ (heavy?1.1:0);
-
+  if(heavy)state.stamina=Math.max(0,state.stamina-22);
+  const slot=state.slots[state.activeSlot]||state.slots[0];
+  const dmg=heavy?Math.round((slot.dmg||14)*1.85):(slot.dmg||14)+(state.combo===2?6:0);
+  const range=(slot.range||3.2)+(heavy?1.1:0);
   const fx=Math.sin(state.yaw), fz=Math.cos(state.yaw);
   let hitCount=0;
   for(let i=monsters.length-1;i>=0;i--){
-    const m=monsters[i];
-    const dx=m.x-state.pos.x, dz=m.z-state.pos.z, dist=Math.hypot(dx,dz);
+    const m=monsters[i], dx=m.x-state.pos.x, dz=m.z-state.pos.z, dist=Math.hypot(dx,dz);
     if(dist<=range){
       const dot=(dx/Math.max(0.01,dist))*fx+(dz/Math.max(0.01,dist))*fz;
-      if(dot>0.25 || dist<1.6){
-        m.hp-=dmg;
-        // 物理击退
-        m.vx+=(dx/Math.max(0.01,dist))*(heavy?12:5.5);
-        m.vz+=(dz/Math.max(0.01,dist))*(heavy?12:5.5);
-        hitCount++;
+      if(dot>0.25||dist<1.6){
+        m.hp-=dmg; m.vx+=(dx/Math.max(0.01,dist))*(heavy?12:5.5); m.vz+=(dz/Math.max(0.01,dist))*(heavy?12:5.5); hitCount++;
         if(m.hp<=0){
-          if(m.mesh)scene.remove(m.mesh);
-          monsters.splice(i,1);
-          state.kills++;
-          spawnDrop(m.x,m.z,'meat',2);
-          spawnDrop(m.x+0.4,m.z,'bone',1);
+          if(m.mesh&&scene)scene.remove(m.mesh);
+          monsters.splice(i,1); state.kills++;
+          spawnDrop(m.x,m.z,'meat',2); spawnDrop(m.x+0.4,m.z,'bone',1);
           setTimeout(()=>spawnMonster(Math.random()>0.5?'beast':'stalker'),4500);
         }
       }
@@ -352,12 +325,8 @@ function performAttack(heavy){
 }
 
 function gatherNearest(){
-  const slot=state.slots[state.activeSlot];
   let best=null, bestD=4.2;
-  for(const r of resources){
-    const d=Math.hypot(r.x-state.pos.x,r.z-state.pos.z);
-    if(d<bestD){bestD=d;best=r}
-  }
+  for(const r of resources){const d=Math.hypot(r.x-state.pos.x,r.z-state.pos.z);if(d<bestD){bestD=d;best=r}}
   if(!best){hint('附近没有可采集资源');return}
   state.swing=1; state.swingType='light';
   const mult=(best.kind==='tree'&&state.tools.axe)||(best.kind==='rock'&&state.tools.pick)?2:1;
@@ -365,21 +334,17 @@ function gatherNearest(){
   if(best.kind==='tree'){state.inv.wood+=mult;hint(`砍伐 +${mult} 木材`)}
   else if(best.kind==='rock'){state.inv.stone+=mult;hint(`开采 +${mult} 石块`)}
   else{state.inv.berry+=2;hint('采摘 +2 浆果')}
-  if(best.hp<=0){
-    if(best.mesh)scene.remove(best.mesh);
-    resources=resources.filter(x=>x!==best);
-  }
+  if(best.hp<=0){if(best.mesh&&scene)scene.remove(best.mesh);resources=resources.filter(x=>x!==best)}
   updateHUD();
 }
 
 function placeBuild(type){
   const cfg=BUILDS.find(b=>b.id===type)||BUILDS[0];
-  for(const k in cfg.cost) if((state.inv[k]||0)<cfg.cost[k]){hint(`材料不足：需要 ${cfg.name}`);return}
-  for(const k in cfg.cost) state.inv[k]-=cfg.cost[k];
-  const x=state.pos.x+Math.sin(state.yaw)*3.2;
-  const z=state.pos.z+Math.cos(state.yaw)*3.2;
+  for(const k in cfg.cost)if((state.inv[k]||0)<cfg.cost[k]){hint(`材料不足：需要 ${cfg.name}`);return}
+  for(const k in cfg.cost)state.inv[k]-=cfg.cost[k];
+  const x=state.pos.x+Math.sin(state.yaw)*3.2, z=state.pos.z+Math.cos(state.yaw)*3.2;
   const b={type,x,z,mesh:null};
-  if(THREE){
+  if(THREE&&scene){
     const color=type==='campfire'?'#ff7b29':type==='shelter'?'#c99a5b':'#8c6239';
     const geo=type==='floor'?new THREE.BoxGeometry(3.2,0.3,3.2):new THREE.BoxGeometry(2.6,type==='campfire'?1.0:2.2,type==='campfire'?1.0:0.6);
     const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color}));
@@ -387,44 +352,36 @@ function placeBuild(type){
     if(type==='wall')m.rotation.y=state.yaw;
     scene.add(m); b.mesh=m;
   }
-  builds.push(b);
-  hint(`已建造 ${cfg.name}`);
-  updateHUD();
+  builds.push(b); hint(`已建造 ${cfg.name}`); updateHUD();
 }
 
 function restAtCamp(){
-  const nearCamp=builds.some(b=>(b.type==='campfire'||b.type==='shelter')&&Math.hypot(b.x-state.pos.x,b.z-state.pos.z)<7);
-  if(!nearCamp){hint('需要在篝火或庇护所附近休息');return}
-  state.day++;
-  state.timeOfDay=0.3;
-  state.hp=Math.min(100,state.hp+45);
-  state.stamina=100;
-  hint(`休息完毕！迎来了第 ${state.day} 天`);
-  updateHUD();
+  const near=builds.some(b=>(b.type==='campfire'||b.type==='shelter')&&Math.hypot(b.x-state.pos.x,b.z-state.pos.z)<7);
+  if(!near){hint('需要在篝火或庇护所附近休息');return}
+  state.day++; state.timeOfDay=0.3; state.hp=Math.min(100,state.hp+45); state.stamina=100;
+  hint(`休息完毕！迎来了第 ${state.day} 天`); updateHUD();
 }
 
 function openDrawer(mode){
-  const d=$('drawer'), g=$('drawerGrid');
-  d.style.display='block'; g.innerHTML='';
-  if(mode==='craft'){
-    $('drawerTitle').textContent='🛠️ 工具与生存合成';
-    RECIPES.forEach(r=>{
-      const owned=state.tools[r.key];
-      const costTxt=Object.entries(r.cost).map(([k,v])=>`${k}:${v}`).join(' ');
-      const el=document.createElement('div'); el.className='recipe';
-      el.innerHTML=`<b>${r.name}</b><div class="muted">${r.desc}</div><div class="muted">消耗：${costTxt}</div>`;
-      const btn=document.createElement('button');
-      btn.textContent=owned?'已拥有':'合成';
-      btn.disabled=!!owned;
-      btn.onclick=()=>{
-        for(const[k,v]of Object.entries(r.cost))if((state.inv[k]||0)<v){hint('材料不足');return}
-        for(const[k,v]of Object.entries(r.cost))state.inv[k]-=v;
-        r.fn(); renderHotbar(); updateHUD(); openDrawer('craft');
-      };
-      el.appendChild(btn); g.appendChild(el);
-    });
-  }else{
-    $('drawerTitle').textContent='🧱 营地建造';
-    BUILDS.forEach(b=>{
-      const costTxt=Object.entries(b.cost).map(([k,v])=>`${k}:${v}`).join(' ');
-      co
+  const d=$('drawer'), g=$('drawerGrid'); d.style.display='block'; g.innerHTML='';
+  const list=mode==='craft'?RECIPES:BUILDS;
+  $('drawerTitle').textContent=mode==='craft'?'🛠️ 工具与生存合成':'🧱 营地建造';
+  list.forEach(item=>{
+    const owned=mode==='craft'&&state.tools[item.key];
+    const costTxt=Object.entries(item.cost).map(([k,v])=>`${k}:${v}`).join(' ');
+    const el=document.createElement('div'); el.className='recipe';
+    el.innerHTML=`<b>${item.name}</b><div class="muted">${item.desc}</div><div class="muted">消耗：${costTxt}</div>`;
+    const btn=document.createElement('button'); btn.type='button';
+    btn.textContent=owned?'已拥有':(mode==='craft'?'合成':'放置到前方');
+    btn.disabled=!!owned;
+    btn.onclick=()=>{
+      for(const[k,v]of Object.entries(item.cost))if((state.inv[k]||0)<v){hint('材料不足');return}
+      for(const[k,v]of Object.entries(item.cost))state.inv[k]-=v;
+      if(mode==='craft'){item.fn();renderHotbar();updateHUD();openDrawer('craft')}
+      else{placeBuild(item.id);d.style.display='none'}
+    };
+    el.appendChild(btn); g.appendChild(el);
+  });
+}
+
+function renderHotbar(){
